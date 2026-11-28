@@ -100,14 +100,14 @@ function validarIngreso() {
 
     } else if (perfil == "estudiante") {
 
-        window.location.href = "paginas/panel-estudiante.html";
+        window.location.href = "../estudiante/panel-estudiante.html";
 
     } else if (perfil == "organizacion") {
 
-        window.location.href = "paginas/organizacion-panel.html";
+        window.location.href = "../organizacion/organizacion-panel.html";
 
     } else if (perfil == "universidad") {
 
-        window.location.href = "paginas/universidad-panel.html";
+        window.location.href = "../universidad/universidad-panel.html";
     }
 }
