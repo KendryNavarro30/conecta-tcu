@@ -1,4 +1,10 @@
+<?php
 
+require_once __DIR__ . "/../../config/sesion.php";
+
+$usuarioActual = exigirPerfil("ESTUDIANTE");
+
+?>
 <!DOCTYPE html>
 <html lang="es">
 
@@ -22,17 +28,25 @@
             </a>
 
             <nav class="menu">
-                <a href="panel-estudiante.html">Panel principal</a>
-                <a href="proyectos.html">Proyectos disponibles</a>
-                <a href="mis-postulaciones.html">Mis postulaciones</a>
-                <a href="mis-proyectos.html">Mis proyectos</a>
-                <a href="perfil-estudiante.html">Mi perfil</a>
+                <a href="panel-estudiante.php">Panel principal</a>
+                <a href="proyectos.php">Proyectos disponibles</a>
+                <a href="mis-postulaciones.php">Mis postulaciones</a>
+                <a href="mis-proyectos.php">Mis proyectos</a>
+                <a href="perfil-estudiante.php">Mi perfil</a>
             </nav>
 
             <div class="accesos">
-                <a class="enlace-ingreso" href="../../index.html">
-                    Cerrar sesión
-                </a>
+                <form action="../../controladores/CerrarSesionControlador.php"
+                    method="post">
+
+                    <input type="hidden" name="csrf_token"
+                        value="<?php echo htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8"); ?>">
+
+                    <button type="submit" class="btn btn-primary">
+                        Cerrar sesión
+                    </button>
+
+                </form>
             </div>
 
         </div>
@@ -68,8 +82,8 @@
                                     </label>
 
                                     <select id="proyecto"
-                                            class="form-select"
-                                            required>
+                                        class="form-select"
+                                        required>
                                         <option value="">
                                             Seleccione un proyecto
                                         </option>
@@ -88,10 +102,10 @@
                                     </label>
 
                                     <textarea id="descripcion"
-                                              class="form-control"
-                                              rows="4"
-                                              placeholder="Describe las actividades realizadas"
-                                              required></textarea>
+                                        class="form-control"
+                                        rows="4"
+                                        placeholder="Describe las actividades realizadas"
+                                        required></textarea>
                                 </div>
 
                                 <div class="mb-3">
@@ -100,9 +114,9 @@
                                     </label>
 
                                     <input type="date"
-                                           id="fecha"
-                                           class="form-control"
-                                           required>
+                                        id="fecha"
+                                        class="form-control"
+                                        required>
                                 </div>
 
                                 <div class="mb-3">
@@ -111,9 +125,9 @@
                                     </label>
 
                                     <input type="file"
-                                           id="evidencia"
-                                           class="form-control"
-                                           required>
+                                        id="evidencia"
+                                        class="form-control"
+                                        required>
 
                                     <p class="mt-2">
                                         Adjunta un archivo como evidencia
@@ -122,12 +136,12 @@
                                 </div>
 
                                 <button type="submit"
-                                        class="btn btn-primary">
+                                    class="btn btn-primary">
                                     Registrar avance
                                 </button>
 
-                                <a href="mis-proyectos.html"
-                                   class="btn btn-light">
+                                <a href="mis-proyectos.php"
+                                    class="btn btn-light">
                                     Cancelar
                                 </a>
 
@@ -163,47 +177,47 @@
         }
 
 
-document.getElementById("formulario-avance")
-    .addEventListener("submit", function(evento) {
+        document.getElementById("formulario-avance")
+            .addEventListener("submit", function(evento) {
 
-        evento.preventDefault();
+                evento.preventDefault();
 
-        const proyecto = document.getElementById("proyecto").value;
-        const descripcion = document.getElementById("descripcion").value;
-        const fecha = document.getElementById("fecha").value;
-        const evidencia = document.getElementById("evidencia").files[0];
+                const proyecto = document.getElementById("proyecto").value;
+                const descripcion = document.getElementById("descripcion").value;
+                const fecha = document.getElementById("fecha").value;
+                const evidencia = document.getElementById("evidencia").files[0];
 
-        if (!proyecto || !descripcion.trim() || !fecha || !evidencia) {
-            document.getElementById("mensaje").textContent =
-                "Debe completar todos los campos.";
-            return;
-        }
+                if (!proyecto || !descripcion.trim() || !fecha || !evidencia) {
+                    document.getElementById("mensaje").textContent =
+                        "Debe completar todos los campos.";
+                    return;
+                }
 
-        const avance = {
-            proyecto: proyecto,
-            descripcion: descripcion,
-            fecha: fecha,
-            evidencia: evidencia.name
-        };
+                const avance = {
+                    proyecto: proyecto,
+                    descripcion: descripcion,
+                    fecha: fecha,
+                    evidencia: evidencia.name
+                };
 
-        const avances = JSON.parse(
-            localStorage.getItem("avancesTCU") || "[]"
-        );
+                const avances = JSON.parse(
+                    localStorage.getItem("avancesTCU") || "[]"
+                );
 
-        avances.push(avance);
+                avances.push(avance);
 
-        localStorage.setItem(
-            "avancesTCU",
-            JSON.stringify(avances)
-        );
+                localStorage.setItem(
+                    "avancesTCU",
+                    JSON.stringify(avances)
+                );
 
-        document.getElementById("mensaje").textContent =
-            "Avance registrado correctamente. Se guardaron los datos y el nombre de la evidencia, no el archivo.";
+                document.getElementById("mensaje").textContent =
+                    "Avance registrado correctamente. Se guardaron los datos y el nombre de la evidencia, no el archivo.";
 
-        document.getElementById("formulario-avance").reset();
-    });
-
+                document.getElementById("formulario-avance").reset();
+            });
     </script>
 
 </body>
+
 </html>

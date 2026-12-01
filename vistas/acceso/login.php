@@ -1,5 +1,20 @@
+<?php
+
+require_once __DIR__ . "/../../config/sesion.php";
+
+if (!isset($_SESSION["csrf_token"])) {
+    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+}
+
+$mensaje = $_SESSION["error_login"] ?? "";
+unset($_SESSION["error_login"]);
+
+?>
+
+
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,6 +22,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../../css/estilos.css">
 </head>
+
 <body>
     <header class="encabezado">
         <div class="container barra">
@@ -17,7 +33,7 @@
                 <a href="../../index.html#perfiles">Perfiles</a>
             </nav>
             <div class="accesos">
-                <a class="enlace-ingreso" href="login.html">Ingresar</a>
+                <a class="enlace-ingreso" href="login.php">Ingresar</a>
                 <a class="btn btn-primary" href="registro.html">Crear cuenta</a>
             </div>
         </div>
@@ -44,12 +60,16 @@
                             <p class="etiqueta">BIENVENIDO DE NUEVO</p>
                             <h2>Iniciar sesión</h2>
                             <p>Selecciona tu perfil y completa los datos de acceso.</p>
-                            <div class="alert alert-primary" role="alert">No se verifican cuentas reales ni se abre una sesión. Usa datos de prueba.</div>
+                            
 
-                            <form action="#" method="post">
+                            <form action="../../controladores/AccesoControlador.php" method="post">
+
+                                <input type="hidden" name="csrf_token"
+                                    value="<?php echo htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8"); ?>">
+
                                 <div class="mb-3">
                                     <label for="perfil" class="form-label">Tipo de perfil</label>
-                                    
+
                                     <select id="perfil" name="perfil" class="form-select" required>
                                         <option value="">Selecciona tu perfil</option>
                                         <option value="estudiante">Estudiante</option>
@@ -57,17 +77,36 @@
                                         <option value="universidad">Universidad</option>
                                     </select>
                                 </div>
-                                <p id="aviso-perfil" class="aviso-perfil">Selecciona el perfil con el que vas a ingresar.</p>
+
+                                <p id="aviso-perfil" class="aviso-perfil">
+                                    Selecciona el perfil con el que vas a ingresar.
+                                </p>
+
                                 <div class="mb-3">
-                                    <label for="usuario" class="form-label">Correo o nombre de usuario</label>
-                                    <input type="text" id="usuario" name="usuario" class="form-control" required>
+                                    <label for="usuario" class="form-label">
+                                        Correo o nombre de usuario
+                                    </label>
+
+                                    <input type="text" id="usuario" name="usuario"
+                                        class="form-control" maxlength="150" required>
                                 </div>
+
                                 <div class="mb-3">
                                     <label for="clave-ingreso" class="form-label">Contraseña</label>
-                                    <input type="password" id="clave-ingreso" name="clave" class="form-control" required>
+
+                                    <input type="password" id="clave-ingreso" name="clave"
+                                        class="form-control" required>
                                 </div>
-                                <p id="mensaje-ingreso" class="mensaje" role="alert"></p>
-                                <button type="button" id="boton-ingreso" class="btn btn-primary boton-formulario">Ingresar</button>
+
+                                <p id="mensaje-ingreso" class="mensaje" role="alert">
+                                    <?php echo htmlspecialchars($mensaje, ENT_QUOTES, "UTF-8"); ?>
+                                </p>
+
+                                <button type="submit" id="boton-ingreso"
+                                    class="btn btn-primary boton-formulario">
+                                    Ingresar
+                                </button>
+
                             </form>
                             <p class="cambio-formulario">¿Eres estudiante y todavía no tienes cuenta? <a href="registro.html">Regístrate</a></p>
                             <p class="ayuda">Las cuentas de organizaciones y universidades se asignan previamente a sus encargados.</p>
@@ -86,15 +125,12 @@
     </footer>
 
     <script src="../../js/validaciones1.js"></script>
-    <script>
-      
-        document.getElementById("boton-ingreso").addEventListener("click", function() {
-            validarIngreso();
-        });
 
+    <script>
         document.getElementById("perfil").addEventListener("change", function() {
             actualizarPerfil();
         });
     </script>
 </body>
+
 </html>

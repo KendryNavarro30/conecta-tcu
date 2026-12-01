@@ -1,4 +1,10 @@
+<?php
 
+require_once __DIR__ . "/../../config/sesion.php";
+
+$usuarioActual = exigirPerfil("UNIVERSIDAD");
+
+?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -20,9 +26,9 @@
     </a>
 
     <nav class="navegacion" aria-label="Navegación principal">
-      <a href="universidad-panel.html">Panel</a>
-      <a href="universidad-solicitudes.html">Solicitudes</a>
-      <a href="universidad-perfil.html">Mi perfil</a>
+      <a href="universidad-panel.php">Panel</a>
+      <a href="universidad-solicitudes.php">Solicitudes</a>
+      <a href="universidad-perfil.php">Mi perfil</a>
       <a href="../../index.html">Inicio</a>
     </nav>
 
@@ -44,7 +50,7 @@
                     y sus estados.
                 </p>
 
-                <a href="universidad-panel.html"
+                <a href="universidad-panel.php"
                    class="boton boton-azul">
                     Volver al panel
                 </a>
@@ -75,7 +81,7 @@
                         <strong>Horas estimadas:</strong> 150 horas
                     </p>
 
-                    <a href="universidad-revision.html?id=2"
+                    <a href="universidad-revision.php?id=2"
                        class="boton boton-contorno">
                         Consultar proyecto
                     </a>

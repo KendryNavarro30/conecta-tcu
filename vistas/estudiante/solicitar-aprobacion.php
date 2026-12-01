@@ -1,3 +1,10 @@
+<?php
+
+require_once __DIR__ . "/../../config/sesion.php";
+
+$usuarioActual = exigirPerfil("ESTUDIANTE");
+
+?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -13,16 +20,16 @@
   <div class="contenedor barra-interior">
     <a class="marca" href="../../index.html" aria-label="Conecta TCU, ir al inicio">Conecta <span>TCU</span></a>
     <nav class="navegacion" aria-label="Navegación principal">
-      <a href="panel-estudiante.html">Mi panel</a>
-      <a href="proyectos.html">Proyectos</a>
-      <a href="solicitar-aprobacion.html" class="activo" aria-current="page">Solicitar aprobación</a>
-      <a href="estado-solicitud.html">Mi solicitud</a>
+      <a href="panel-estudiante.php">Mi panel</a>
+      <a href="proyectos.php">Proyectos</a>
+      <a href="solicitar-aprobacion.php" class="activo" aria-current="page">Solicitar aprobación</a>
+      <a href="estado-solicitud.php">Mi solicitud</a>
     </nav>
-    <div class="acciones-cabecera"><a class="boton boton-azul boton-pequeno" href="../acceso/login.html">Ingresar</a></div>
+    <div class="acciones-cabecera"><a class="boton boton-azul boton-pequeno" href="../acceso/login.php">Ingresar</a></div>
   </div>
 </header>
 <section class="hero"><div class="contenedor hero-interior">
-  <div><span class="etiqueta">SOLICITUD DEL ESTUDIANTE</span><h1>Da el siguiente paso con tu TCU.</h1><p>Completa los datos de tu propuesta para que la universidad pueda revisarla y comunicarte su decisión.</p><div class="botones"><a class="boton boton-dorado" href="estado-solicitud.html">Consultar mi solicitud</a></div></div>
+  <div><span class="etiqueta">SOLICITUD DEL ESTUDIANTE</span><h1>Da el siguiente paso con tu TCU.</h1><p>Completa los datos de tu propuesta para que la universidad pueda revisarla y comunicarte su decisión.</p><div class="botones"><a class="boton boton-dorado" href="estado-solicitud.php">Consultar mi solicitud</a></div></div>
   <aside class="hero-tarjeta"><span class="etiqueta">ASÍ COMIENZA LA SOLICITUD</span><div class="destacado-titulo">Una propuesta clara. Un proceso más sencillo.</div><p>Antes de enviarla, revisa que los datos coincidan con el proyecto al que deseas postularte.</p><ul><li><strong>1.</strong> Completa tus datos y los del proyecto.</li><li><strong>2.</strong> Indica las actividades y el documento de apoyo.</li><li><strong>3.</strong> Consulta el estado de la solicitud.</li></ul></aside>
 </div></section>
 <main class="contenedor seccion" id="contenido">
@@ -43,7 +50,7 @@
       <div class="campo campo-completo"><button class="boton boton-azul" type="submit">Enviar solicitud</button></div>
     </form>
     <div id="mensajeSolicitud" class="oculto" role="status" aria-live="polite"></div>
-    <a id="verEstado" href="estado-solicitud.html" class="boton boton-dorado oculto" tabindex="-1">Ver el estado de mi solicitud</a>
+    <a id="verEstado" href="estado-solicitud.php" class="boton boton-dorado oculto" tabindex="-1">Ver el estado de mi solicitud</a>
   </section>
   <aside class="panel panel-crema"><h3>Antes de enviar</h3><ol class="pasos"><li>Verifica el nombre de tu universidad.</li><li>Explica qué trabajo vas a desarrollar.</li><li>Revisa tu correo; lo necesitarás para consultar el estado.</li></ol><p class="resumen" style="margin-top:20px">Esta pantalla es una demostración académica. No envía correos ni archivos a una universidad real.</p></aside>
 </div>

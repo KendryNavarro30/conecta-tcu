@@ -1,3 +1,11 @@
+<?php
+
+require_once __DIR__ . "/../../config/sesion.php";
+
+$usuarioActual = exigirPerfil("ESTUDIANTE");
+
+?>
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -16,18 +24,28 @@
         <div class="container barra">
             <a class="marca" href="../../index.html">Conecta <strong>TCU</strong></a>
 
-           <nav class="menu">
-                <a href="panel-estudiante.html">Panel principal</a>
-                <a href="proyectos.html">Proyectos disponibles</a>
-                <a href="mis-postulaciones.html">Mis postulaciones</a>
-                <a href="mis-proyectos.html">Mis proyectos</a>
-                <a href="solicitar-aprobacion.html">Solicitar aprobación</a>
-                <a href="estado-solicitud.html">Mi solicitud</a>
-                <a href="perfil-estudiante.html">Mi perfil</a>
+            <nav class="menu">
+                <a href="panel-estudiante.php">Panel principal</a>
+                <a href="proyectos.php">Proyectos disponibles</a>
+                <a href="mis-postulaciones.php">Mis postulaciones</a>
+                <a href="mis-proyectos.php">Mis proyectos</a>
+                <a href="solicitar-aprobacion.php">Solicitar aprobación</a>
+                <a href="estado-solicitud.php">Mi solicitud</a>
+                <a href="perfil-estudiante.php">Mi perfil</a>
             </nav>
 
             <div class="accesos">
-                <a class="enlace-ingreso" href="../acceso/login.html">Volver al acceso</a>
+                <form action="../../controladores/CerrarSesionControlador.php"
+                    method="post">
+
+                    <input type="hidden" name="csrf_token"
+                        value="<?php echo htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8"); ?>">
+
+                    <button type="submit" class="btn btn-primary">
+                        Cerrar sesión
+                    </button>
+
+                </form>
             </div>
         </div>
     </header>
@@ -112,7 +130,7 @@
                                         organización con la comunidad.
                                     </p>
 
-                                    <a href="proyectos.html" class="btn btn-primary">
+                                    <a href="proyectos.php" class="btn btn-primary">
                                         Ver proyecto
                                     </a>
                                 </article>
@@ -135,7 +153,7 @@
                                         personas de la comunidad.
                                     </p>
 
-                                    <a href="proyectos.html" class="btn btn-primary">
+                                    <a href="proyectos.php" class="btn btn-primary">
                                         Ver proyecto
                                     </a>
                                 </article>
@@ -144,7 +162,7 @@
                         </div>
 
                         <div class="text-center mt-4">
-                            <a href="proyectos.html" class="btn btn-light">
+                            <a href="proyectos.php" class="btn btn-light">
                                 Consultar todos los proyectos
                             </a>
                         </div>
@@ -167,7 +185,7 @@
                                             Encuentra nuevas oportunidades
                                             para realizar tu TCU.
                                         </p>
-                                        <a href="proyectos.html" class="btn btn-primary">
+                                        <a href="proyectos.php" class="btn btn-primary">
                                             Explorar proyectos
                                         </a>
                                     </div>
@@ -182,7 +200,7 @@
                                             Consulta tus solicitudes y
                                             revisa su estado actual.
                                         </p>
-                                        <a href="mis-postulaciones.html" class="btn btn-primary">
+                                        <a href="mis-postulaciones.php" class="btn btn-primary">
                                             Consultar postulaciones
                                         </a>
                                     </div>
@@ -197,7 +215,7 @@
                                             Consulta y actualiza tu
                                             información estudiantil.
                                         </p>
-                                        <a href="perfil-estudiante.html" class="btn btn-primary">
+                                        <a href="perfil-estudiante.php" class="btn btn-primary">
                                             Ver mi perfil
                                         </a>
                                     </div>

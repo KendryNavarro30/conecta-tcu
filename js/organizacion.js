@@ -89,7 +89,7 @@ function orgPublicarProyecto() {
 
 // Todos los datos que se usan en esta tabla son ejemplos fijos.
 function orgFilaPostulacion(nombre, carrera, proyecto, codigo) {
-    return '<tr><th scope="row"><strong>' + nombre + '</strong><span class="org-secundario">' + carrera + '</span></th><td>' + proyecto + '</td><td><span class="org-estado">Pendiente</span></td><td><a class="org-enlace-tabla" href="organizacion-revision.html#postulante-' + codigo + '">Revisar postulación →</a></td></tr>';
+    return '<tr><th scope="row"><strong>' + nombre + '</strong><span class="org-secundario">' + carrera + '</span></th><td>' + proyecto + '</td><td><span class="org-estado">Pendiente</span></td><td><a class="org-enlace-tabla" href="organizacion-revision.php#postulante-' + codigo + '">Revisar postulación →</a></td></tr>';
 }
 
 function orgFiltrarPostulaciones() {

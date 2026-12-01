@@ -1,3 +1,10 @@
+<?php
+
+require_once __DIR__ . "/../../config/sesion.php";
+
+$usuarioActual = exigirPerfil("UNIVERSIDAD");
+
+?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -13,9 +20,9 @@
   <div class="contenedor barra-interior">
     <a class="marca" href="../../index.html" aria-label="Conecta TCU, ir al inicio">Conecta <span>TCU</span></a>
     <nav class="navegacion" aria-label="Navegación principal">
-      <a href="universidad-panel.html">Panel</a>
-<a href="universidad-solicitudes.html" class="activo" aria-current="page">Solicitudes</a>
-<a href="universidad-perfil.html">Mi perfil</a>
+      <a href="universidad-panel.php">Panel</a>
+<a href="universidad-solicitudes.php" class="activo" aria-current="page">Solicitudes</a>
+<a href="universidad-perfil.php">Mi perfil</a>
 <a href="../../index.html">Inicio</a>
     </nav>
     <div class="acciones-cabecera"><span class="sello">Universidad</span></div>
@@ -36,7 +43,7 @@
 <div class="encabezado-seccion"><div><span class="etiqueta">BANDEJA DE SOLICITUDES</span>
   <h2 class="titulo-elegante">Solicitudes recibidas</h2>
   <p>Universidad: <strong id="universidadListado">Universidad</strong></p>
-</div><a class="boton boton-contorno" href="universidad-panel.html">Volver al panel</a></div>
+</div><a class="boton boton-contorno" href="universidad-panel.php">Volver al panel</a></div>
 <section class="panel"><div class="filtros"><div class="campo"><label for="filtroTexto">Buscar solicitud</label>
   <input id="filtroTexto" type="search" placeholder="Nombre, proyecto u organización"></div><div class="campo">
     <label for="filtroEstado">Filtrar por estado</label><select id="filtroEstado">

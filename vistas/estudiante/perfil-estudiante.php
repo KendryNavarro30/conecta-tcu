@@ -1,3 +1,11 @@
+<?php
+
+require_once __DIR__ . "/../../config/sesion.php";
+
+$usuarioActual = exigirPerfil("ESTUDIANTE");
+
+?>
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -21,16 +29,24 @@
             </a>
 
             <nav class="menu">
-                <a href="panel-estudiante.html">Panel principal</a>
-                <a href="proyectos.html">Proyectos disponibles</a>
-                <a href="mis-postulaciones.html">Mis postulaciones</a>
-                <a href="perfil-estudiante.html">Mi perfil</a>
+                <a href="panel-estudiante.php">Panel principal</a>
+                <a href="proyectos.php">Proyectos disponibles</a>
+                <a href="mis-postulaciones.php">Mis postulaciones</a>
+                <a href="perfil-estudiante.php">Mi perfil</a>
             </nav>
 
             <div class="accesos">
-                <a class="enlace-ingreso" href="../../index.html">
-                    Cerrar sesión
-                </a>
+                <form action="../../controladores/CerrarSesionControlador.php"
+                    method="post">
+
+                    <input type="hidden" name="csrf_token"
+                        value="<?php echo htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8"); ?>">
+
+                    <button type="submit" class="btn btn-primary">
+                        Cerrar sesión
+                    </button>
+
+                </form>
             </div>
 
         </div>

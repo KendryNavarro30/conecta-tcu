@@ -192,7 +192,7 @@ function crearFila(solicitud, cuerpo) {
     fila.appendChild(celdaEstado);
     var celdaEnlace = crearElemento('td');
     var enlace = crearElemento('a', 'Revisar', 'boton boton-azul boton-pequeno');
-    enlace.href = 'universidad-revision.html?id=' + solicitud.id;
+    enlace.href = 'universidad-revision.php?id=' + solicitud.id;
     celdaEnlace.appendChild(enlace);
     fila.appendChild(celdaEnlace);
     cuerpo.appendChild(fila);
