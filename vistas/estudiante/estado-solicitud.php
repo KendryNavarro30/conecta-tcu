@@ -1,3 +1,11 @@
+<?php
+
+require_once __DIR__ . "/../../config/sesion.php";
+
+$usuarioActual = exigirPerfil("ESTUDIANTE");
+
+?>
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -13,16 +21,16 @@
   <div class="contenedor barra-interior">
     <a class="marca" href="../../index.html" aria-label="Conecta TCU, ir al inicio">Conecta <span>TCU</span></a>
     <nav class="navegacion" aria-label="Navegación principal">
-      <a href="panel-estudiante.html">Mi panel</a>
-      <a href="proyectos.html">Proyectos</a>
-      <a href="solicitar-aprobacion.html">Solicitar aprobación</a>
-      <a href="estado-solicitud.html" class="activo" aria-current="page">Mi solicitud</a>
+      <a href="panel-estudiante.php">Mi panel</a>
+      <a href="proyectos.php">Proyectos</a>
+      <a href="solicitar-aprobacion.php">Solicitar aprobación</a>
+      <a href="estado-solicitud.php" class="activo" aria-current="page">Mi solicitud</a>
     </nav>
-    <div class="acciones-cabecera"><a class="boton boton-azul boton-pequeno" href="../acceso/login.html">Ingresar</a></div>
+    <div class="acciones-cabecera"><a class="boton boton-azul boton-pequeno" href="../acceso/login.php">Ingresar</a></div>
   </div>
 </header>
 <section class="hero"><div class="contenedor hero-interior">
-  <div><span class="etiqueta">SEGUIMIENTO DEL ESTUDIANTE</span><h1>Conoce el avance de tu solicitud.</h1><p>Consulta si tu propuesta está pendiente, aprobada o rechazada, y lee las observaciones registradas por la universidad.</p><div class="botones"><a class="boton boton-dorado" href="solicitar-aprobacion.html">Nueva solicitud</a></div></div>
+  <div><span class="etiqueta">SEGUIMIENTO DEL ESTUDIANTE</span><h1>Conoce el avance de tu solicitud.</h1><p>Consulta si tu propuesta está pendiente, aprobada o rechazada, y lee las observaciones registradas por la universidad.</p><div class="botones"><a class="boton boton-dorado" href="solicitar-aprobacion.php">Nueva solicitud</a></div></div>
   <aside class="hero-tarjeta"><span class="etiqueta">ESTADOS DE UNA SOLICITUD</span><div class="destacado-titulo">Cada respuesta te ayuda a avanzar.</div><p>Tu solicitud puede encontrarse en uno de estos estados:</p><ul><li><strong>Pendiente:</strong> esperando revisión.</li><li><strong>Aprobada:</strong> la universidad dio su visto bueno.</li><li><strong>Rechazada:</strong> revisa el motivo antes de volver a solicitar.</li></ul></aside>
 </div></section>
 <main class="contenedor seccion" id="contenido">

@@ -1,4 +1,10 @@
+<?php
 
+require_once __DIR__ . "/../../config/sesion.php";
+
+$usuarioActual = exigirPerfil("ORGANIZACION");
+
+?>
 <!DOCTYPE html>
 <html lang="es">
 
@@ -26,10 +32,10 @@
 
             <div class="org-cuenta">
                 <a class="org-avatar"
-                   href="organizacion-perfil.html">FP</a>
+                   href="organizacion-perfil.php">FP</a>
 
                 <div>
-                    <a href="organizacion-perfil.html">
+                    <a href="organizacion-perfil.php">
                         Fundación Puentes
                     </a>
                     <span>Organización de ejemplo</span>
@@ -42,13 +48,13 @@
     <nav class="org-navegacion">
         <div class="container org-enlaces">
 
-            <a href="organizacion-panel.html">Resumen</a>
-            <a href="organizacion-publicar.html">Publicar proyecto</a>
-            <a href="organizacion-proyectos.html">Mis proyectos</a>
-            <a href="organizacion-postulaciones.html">Postulaciones</a>
-            <a href="organizacion-seguimiento.html"
+            <a href="organizacion-panel.php">Resumen</a>
+            <a href="organizacion-publicar.php">Publicar proyecto</a>
+            <a href="organizacion-proyectos.php">Mis proyectos</a>
+            <a href="organizacion-postulaciones.php">Postulaciones</a>
+            <a href="organizacion-seguimiento.php"
                class="org-activo">Seguimiento</a>
-            <a href="organizacion-perfil.html">Mi organización</a>
+            <a href="organizacion-perfil.php">Mi organización</a>
 
         </div>
     </nav>

@@ -1,3 +1,10 @@
+<?php
+
+require_once __DIR__ . "/../../config/sesion.php";
+
+$usuarioActual = exigirPerfil("UNIVERSIDAD");
+
+?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -13,9 +20,9 @@
   <div class="contenedor barra-interior">
     <a class="marca" href="../../index.html" aria-label="Conecta TCU, ir al inicio">Conecta <span>TCU</span></a>
     <nav class="navegacion" aria-label="Navegación principal">
-      <a href="universidad-panel.html">Panel</a>
-<a href="universidad-solicitudes.html">Solicitudes</a>
-<a href="universidad-perfil.html" class="activo" aria-current="page">Mi perfil</a>
+      <a href="universidad-panel.php">Panel</a>
+<a href="universidad-solicitudes.php">Solicitudes</a>
+<a href="universidad-perfil.php" class="activo" aria-current="page">Mi perfil</a>
 <a href="../../index.html">Inicio</a>
     </nav>
     <div class="acciones-cabecera"><span class="sello">Universidad</span></div>
@@ -35,7 +42,7 @@
 <main class="contenedor seccion" id="contenido">
 <div class="encabezado-seccion"><div><span class="etiqueta">DATOS DE LA UNIVERSIDAD</span>
   <h2 class="titulo-elegante">Perfil de la universidad</h2><p>Consulta o modifica los datos institucionales.</p>
-</div><a class="boton boton-contorno" href="universidad-panel.html">Volver al panel</a></div>
+</div><a class="boton boton-contorno" href="universidad-panel.php">Volver al panel</a></div>
 <div class="cuadricula cuadricula-lateral">
   <section class="panel"><form id="formularioPerfil" class="formulario">
     <div class="campo campo-completo"><label for="nombre">Nombre de la universidad *</label>

@@ -1,3 +1,10 @@
+<?php
+
+require_once __DIR__ . "/../../config/sesion.php";
+
+$usuarioActual = exigirPerfil("ESTUDIANTE");
+
+?>
 
 <!DOCTYPE html>
 <html lang="es">
@@ -22,17 +29,25 @@
             </a>
 
             <nav class="menu">
-                <a href="panel-estudiante.html">Panel principal</a>
-                <a href="proyectos.html">Proyectos disponibles</a>
-                <a href="mis-postulaciones.html">Mis postulaciones</a>
-                <a href="mis-proyectos.html">Mis proyectos</a>
-                <a href="perfil-estudiante.html">Mi perfil</a>
+                <a href="panel-estudiante.php">Panel principal</a>
+                <a href="proyectos.php">Proyectos disponibles</a>
+                <a href="mis-postulaciones.php">Mis postulaciones</a>
+                <a href="mis-proyectos.php">Mis proyectos</a>
+                <a href="perfil-estudiante.php">Mi perfil</a>
             </nav>
 
             <div class="accesos">
-                <a class="enlace-ingreso" href="../../index.html">
-                    Cerrar sesión
-                </a>
+                <form action="../../controladores/CerrarSesionControlador.php"
+                    method="post">
+
+                    <input type="hidden" name="csrf_token"
+                        value="<?php echo htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8"); ?>">
+
+                    <button type="submit" class="btn btn-primary">
+                        Cerrar sesión
+                    </button>
+
+                </form>
             </div>
 
         </div>
@@ -80,8 +95,8 @@
                 </article>
 
                 <div class="mt-4">
-                    <a href="mis-proyectos.html"
-                       class="btn btn-light">
+                    <a href="mis-proyectos.php"
+                        class="btn btn-light">
                         Volver a mis proyectos
                     </a>
                 </div>
@@ -121,11 +136,11 @@
         const parametros = new URLSearchParams(window.location.search);
         const idProyecto = parametros.get("id");
 
-        const avancesFiltrados = idProyecto
-            ? avances.filter(function(avance) {
+        const avancesFiltrados = idProyecto ?
+            avances.filter(function(avance) {
                 return avance.proyecto === idProyecto;
-            })
-            : avances;
+            }) :
+            avances;
 
         if (avancesFiltrados.length === 0) {
             mensaje.textContent =
@@ -159,4 +174,5 @@
     </script>
 
 </body>
+
 </html>

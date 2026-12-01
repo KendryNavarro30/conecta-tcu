@@ -1,3 +1,10 @@
+<?php
+
+require_once __DIR__ . "/../../config/sesion.php";
+
+$usuarioActual = exigirPerfil("UNIVERSIDAD");
+
+?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -13,9 +20,9 @@
   <div class="contenedor barra-interior">
     <a class="marca" href="../../index.html" aria-label="Conecta TCU, ir al inicio">Conecta <span>TCU</span></a>
     <nav class="navegacion" aria-label="Navegación principal">
-      <a href="universidad-panel.html">Panel</a>
-<a href="universidad-solicitudes.html" class="activo" aria-current="page">Solicitudes</a>
-<a href="universidad-perfil.html">Mi perfil</a>
+      <a href="universidad-panel.php">Panel</a>
+<a href="universidad-solicitudes.php" class="activo" aria-current="page">Solicitudes</a>
+<a href="universidad-perfil.php">Mi perfil</a>
 <a href="../../index.html">Inicio</a>
     </nav>
     <div class="acciones-cabecera"><span class="sello">Universidad</span></div>
@@ -35,7 +42,7 @@
 <main class="contenedor seccion" id="contenido">
 <div class="encabezado-seccion"><div><span class="etiqueta">DETALLE DE LA PROPUESTA</span>
   <h2 class="titulo-elegante">Revisar solicitud</h2><p>Consulta los datos del estudiante y registra el resultado.</p>
-</div><a class="boton boton-contorno" href="universidad-solicitudes.html">Volver al listado</a></div>
+</div><a class="boton boton-contorno" href="universidad-solicitudes.php">Volver al listado</a></div>
 <div id="revisionNoEncontrada" class="mensaje error oculto">No se encontró la solicitud para esta universidad. Abre una solicitud desde la pantalla de solicitudes recibidas.</div>
 <div id="contenidoRevision" class="cuadricula">
   <section class="panel"><div class="encabezado-seccion">

@@ -1,3 +1,10 @@
+<?php
+
+require_once __DIR__ . "/../../config/sesion.php";
+
+$usuarioActual = exigirPerfil("ORGANIZACION");
+
+?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -14,18 +21,18 @@
             <a class="marca" href="../../index.html">Conecta <strong>TCU</strong></a>
             <p class="org-rol">ESPACIO DE ORGANIZACIÓN</p>
             <div class="org-cuenta">
-                <a class="org-avatar" href="organizacion-perfil.html" aria-label="Ver perfil de Fundación Puentes">FP</a>
-                <div><a href="organizacion-perfil.html">Fundación Puentes</a><span>Organización de ejemplo</span></div>
+                <a class="org-avatar" href="organizacion-perfil.php" aria-label="Ver perfil de Fundación Puentes">FP</a>
+                <div><a href="organizacion-perfil.php">Fundación Puentes</a><span>Organización de ejemplo</span></div>
             </div>
         </div>
     </header>
     <nav class="org-navegacion" aria-label="Opciones de la organización">
         <div class="container org-enlaces">
-                <a href="organizacion-panel.html">Resumen</a>
-                <a href="organizacion-publicar.html" class="org-activo" aria-current="page">Publicar proyecto</a>
-                <a href="organizacion-proyectos.html">Mis proyectos</a>
-                <a href="organizacion-postulaciones.html">Postulaciones</a>
-                <a href="organizacion-perfil.html">Mi organización</a>
+                <a href="organizacion-panel.php">Resumen</a>
+                <a href="organizacion-publicar.php" class="org-activo" aria-current="page">Publicar proyecto</a>
+                <a href="organizacion-proyectos.php">Mis proyectos</a>
+                <a href="organizacion-postulaciones.php">Postulaciones</a>
+                <a href="organizacion-perfil.php">Mi organización</a>
         </div>
     </nav>
     <main class="container org-contenido" id="contenido">
@@ -52,7 +59,7 @@
                         <div class="org-campo"><label class="form-label" for="org-actividades">Actividades propuestas</label><textarea class="form-control" id="org-actividades" name="actividades" rows="3" maxlength="800" required></textarea></div>
                         <div class="org-campo"><label class="form-label" for="org-requisitos">Requisitos para participar</label><textarea class="form-control" id="org-requisitos" name="requisitos" rows="3" maxlength="600" required></textarea></div>
                         <p class="org-mensaje" id="org-mensaje-publicar" role="status" aria-live="polite"></p>
-                        <div class="org-acciones"><button class="btn btn-primary" id="org-boton-publicar" type="button">Publicar proyecto</button><a class="btn btn-light" href="organizacion-proyectos.html">Volver a mis proyectos</a></div>
+                        <div class="org-acciones"><button class="btn btn-primary" id="org-boton-publicar" type="button">Publicar proyecto</button><a class="btn btn-light" href="organizacion-proyectos.php">Volver a mis proyectos</a></div>
                     </form>
                 </div></div>
             </section>

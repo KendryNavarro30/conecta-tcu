@@ -1,3 +1,10 @@
+<?php
+
+require_once __DIR__ . "/../../config/sesion.php";
+
+$usuarioActual = exigirPerfil("ORGANIZACION");
+
+?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -14,24 +21,24 @@
             <a class="marca" href="../../index.html">Conecta <strong>TCU</strong></a>
             <p class="org-rol">ESPACIO DE ORGANIZACIÓN</p>
             <div class="org-cuenta">
-                <a class="org-avatar" href="organizacion-perfil.html" aria-label="Ver perfil de Fundación Puentes">FP</a>
-                <div><a href="organizacion-perfil.html">Fundación Puentes</a><span>Organización de ejemplo</span></div>
+                <a class="org-avatar" href="organizacion-perfil.php" aria-label="Ver perfil de Fundación Puentes">FP</a>
+                <div><a href="organizacion-perfil.php">Fundación Puentes</a><span>Organización de ejemplo</span></div>
             </div>
         </div>
     </header>
     <nav class="org-navegacion" aria-label="Opciones de la organización">
         <div class="container org-enlaces">
-                <a href="organizacion-panel.html">Resumen</a>
-                <a href="organizacion-publicar.html">Publicar proyecto</a>
-                <a href="organizacion-proyectos.html">Mis proyectos</a>
-                <a href="organizacion-postulaciones.html" class="org-activo" aria-current="page">Postulaciones</a>
-                <a href="organizacion-perfil.html">Mi organización</a>
+                <a href="organizacion-panel.php">Resumen</a>
+                <a href="organizacion-publicar.php">Publicar proyecto</a>
+                <a href="organizacion-proyectos.php">Mis proyectos</a>
+                <a href="organizacion-postulaciones.php" class="org-activo" aria-current="page">Postulaciones</a>
+                <a href="organizacion-perfil.php">Mi organización</a>
         </div>
     </nav>
     <main class="container org-contenido" id="contenido">
         <div class="org-titulo-pagina">
             <div><p class="etiqueta">UNA DECISIÓN QUE ABRE EL SIGUIENTE PASO</p><h1>Revisar postulaciones</h1><p class="org-descripcion">Consultá los perfiles y registrá una decisión para cada estudiante.</p></div>
-            <a class="btn btn-light" href="organizacion-postulaciones.html">← Volver al listado</a>
+            <a class="btn btn-light" href="organizacion-postulaciones.php">← Volver al listado</a>
         </div>
         <div class="org-aviso">Las decisiones de esta vista son temporales. Una selección permite continuar con la solicitud a la universidad; la aprobación universitaria se gestiona en su módulo.</div>
         <article class="card org-tarjeta org-postulante" id="postulante-lucia">
