@@ -42,8 +42,10 @@ $usuarioActual = exigirPerfil("ORGANIZACION");
         </div>
         <div class="row">
             <section class="col-sm-8"><div class="card org-tarjeta"><div class="card-body">
-                <h2>Información de contacto</h2><p class="org-descripcion">Los cambios se muestran en esta página como una demostración.</p>
+                <h2>Información de contacto</h2><p class="org-descripcion"> Actualiza la información de contacto de tu organización.</p>
                 <form id="org-form-perfil">
+                    <input type="hidden" name="csrf_token"
+                     value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8") ?>">
                     <div class="org-campo"><label class="form-label" for="org-perfil-nombre">Nombre de la organización</label><input class="form-control" id="org-perfil-nombre" name="nombre" maxlength="100" value="Fundación Puentes" required></div>
                     <div class="row">
                         <div class="col-sm-6 org-campo"><label class="form-label" for="org-perfil-tipo">Tipo de organización</label><select class="form-select" id="org-perfil-tipo" name="tipo" required><option value="Fundación">Fundación</option><option value="Asociación">Asociación</option><option value="Institución comunitaria">Institución comunitaria</option></select></div>
@@ -56,12 +58,14 @@ $usuarioActual = exigirPerfil("ORGANIZACION");
                     <div class="org-campo"><label class="form-label" for="org-perfil-direccion">Ubicación</label><input class="form-control" id="org-perfil-direccion" name="direccion" maxlength="160" value="San José, Costa Rica" required></div>
                     <div class="org-campo"><label class="form-label" for="org-perfil-descripcion">Descripción de la organización</label><textarea class="form-control" id="org-perfil-descripcion" name="descripcion" rows="4" maxlength="800" required>Promovemos oportunidades de aprendizaje y apoyo comunitario mediante proyectos sociales y tecnológicos.</textarea></div>
                     <p class="org-mensaje" id="org-mensaje-perfil" role="status" aria-live="polite"></p>
-                    <button class="btn btn-primary" id="org-boton-perfil" type="button">Guardar cambios</button>
+                    <button class="btn btn-primary" id="org-boton-perfil" type="submit" disabled>
+                     Guardar cambios
+                    </button>
                 </form>
             </div></div></section>
             <aside class="col-sm-4"><section class="org-resumen-perfil" aria-labelledby="org-vista-nombre"><p class="org-avatar org-avatar-grande" aria-hidden="true">O</p><p class="etiqueta">ASÍ SE PRESENTA TU ORGANIZACIÓN</p><h2 id="org-vista-nombre">Fundación Puentes</h2><p class="org-tipo-perfil" id="org-vista-tipo">Fundación</p><p id="org-vista-descripcion">Promovemos oportunidades de aprendizaje y apoyo comunitario mediante proyectos sociales y tecnológicos.</p><div class="org-contacto"><p id="org-vista-encargado">María Vargas</p><p id="org-vista-correo">contacto@example.org</p><p id="org-vista-telefono">22223333</p><p id="org-vista-direccion">San José, Costa Rica</p></div></section></aside>
         </div>
-        <p class="org-demo">Vista de demostración · Datos ficticios. Los cambios se reinician al recargar o cambiar de página.</p>
+        
     </main>
     <footer class="pie">
         <div class="container pie-interior">
