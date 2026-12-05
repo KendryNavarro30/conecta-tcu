@@ -142,6 +142,18 @@ function registrarProyecto($idUsuario) {
 
     $datos = validarDatosProyecto();
 
+    $idProyecto = publicarProyecto(
+    $idOrganizacion,
+    $datos["titulo"],
+    $datos["descripcion"],
+    $datos["area"],
+    $datos["modalidad"],
+    $datos["ubicacion"],
+    $datos["cupos"],
+    $datos["requisitos"],
+    $datos["actividades"]
+);
+
     if ($idProyecto > 0) {
 
         responder(201, [
@@ -610,6 +622,114 @@ function decidirPostulacion($idUsuario) {
     }
 }
 
+// Consultar los avances de la organización
+function consultarAvances($idUsuario) {
+
+    $idOrganizacion = obtenerIdOrganizacion($idUsuario);
+
+    $avances = listarAvances($idOrganizacion);
+
+    responder(200, [
+        "success" => true,
+        "avances" => $avances,
+        "total" => count($avances)
+    ]);
+}
+
+
+// Consultar las entregas finales
+function consultarEntregasFinales($idUsuario) {
+
+    $idOrganizacion = obtenerIdOrganizacion($idUsuario);
+
+    $entregas = listarEntregasFinales($idOrganizacion);
+
+    responder(200, [
+        "success" => true,
+        "entregas" => $entregas,
+        "total" => count($entregas)
+    ]);
+}
+// Registrar la decisión sobre una entrega final
+function revisarEntrega($idUsuario) {
+
+    $idOrganizacion = obtenerIdOrganizacion($idUsuario);
+
+    $idEntrega = filter_var(
+        $_POST["id_entrega"] ?? "",
+        FILTER_VALIDATE_INT,
+        [
+            "options" => [
+                "min_range" => 1
+            ]
+        ]
+    );
+
+    if ($idEntrega === false) {
+
+        responder(400, [
+            "success" => false,
+            "mensaje" => "El identificador de la entrega no es válido."
+        ]);
+    }
+
+    $estado = $_POST["estado"] ?? "";
+
+    $observacion = $_POST["observacion"] ?? "";
+
+    // Validar la decisión
+    if (!in_array($estado, ["APROBADO", "RECHAZADO"], true)) {
+
+        responder(400, [
+            "success" => false,
+            "mensaje" => "La decisión seleccionada no es válida."
+        ]);
+    }
+
+    // Validar la observación
+    if (!is_string($observacion)) {
+
+        responder(400, [
+            "success" => false,
+            "mensaje" => "La observación no es válida."
+        ]);
+    }
+
+    $observacion = trim($observacion);
+
+    if (mb_strlen($observacion) > 500) {
+
+        responder(400, [
+            "success" => false,
+            "mensaje" => "La observación no puede superar los 500 caracteres."
+        ]);
+    }
+
+    // Registrar la revisión
+    $resultado = actualizarRevisionEntrega(
+        $idEntrega,
+        $idOrganizacion,
+        $estado,
+        $observacion
+    );
+
+    if ($resultado) {
+
+        responder(200, [
+            "success" => true,
+            "mensaje" => $estado === "APROBADO"
+                ? "Entrega final aprobada correctamente."
+                : "Entrega final rechazada correctamente.",
+            "estado" => $estado
+        ]);
+    }
+
+    responder(409, [
+        "success" => false,
+        "mensaje" => "No se pudo revisar la entrega. Verifique que exista, pertenezca a su organización y esté pendiente."
+    ]);
+}
+
 if (!isset($_SESSION["usuario"]["id_usuario"])) {
 
     responder(401, [
@@ -657,6 +777,16 @@ try {
 if ($accion === "obtener_postulacion") {
 
     consultarPostulacion($idUsuario);
+}
+
+if ($accion === "listar_avances") {
+
+    consultarAvances($idUsuario);
+}
+
+if ($accion === "listar_entregas") {
+
+    consultarEntregasFinales($idUsuario);
 }
 
     if ($accion !== "obtener_perfil") {
@@ -719,6 +849,10 @@ switch ($accion) {
 
         case "decidir_postulacion":
     decidirPostulacion($idUsuario);
+    break;
+
+    case "revisar_entrega":
+    revisarEntrega($idUsuario);
     break;
 
     case "actualizar_perfil":
