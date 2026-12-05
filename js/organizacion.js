@@ -66,24 +66,134 @@ function orgTextoSeguro(texto) {
     return resultado;
 }
 
-function orgPublicarProyecto() {
-    let nombre = document.getElementById("org-nombre-proyecto").value;
-    let area = document.getElementById("org-area").value;
-    let modalidad = document.getElementById("org-modalidad").value;
-    let ubicacion = document.getElementById("org-ubicacion").value;
-    let cupos = document.getElementById("org-cupos").value;
-    let descripcion = document.getElementById("org-descripcion-proyecto").value;
-    let actividades = document.getElementById("org-actividades").value;
-    let requisitos = document.getElementById("org-requisitos").value;
-    document.getElementById("org-resultado-publicacion").innerHTML = "";
+async function orgPublicarProyecto(evento) {
 
-    if (orgEstaVacio(nombre) || orgEstaVacio(area) || orgEstaVacio(modalidad) || orgEstaVacio(ubicacion) || orgEstaVacio(cupos) || orgEstaVacio(descripcion) || orgEstaVacio(actividades) || orgEstaVacio(requisitos)) {
-        document.getElementById("org-mensaje-publicar").innerHTML = "Completá todos los campos del proyecto.";
-    } else if (!orgSoloDigitos(cupos) || cupos < 1 || cupos > 10) {
-        document.getElementById("org-mensaje-publicar").innerHTML = "Ingresá una cantidad entera entre 1 y 10 cupos.";
-    } else {
-        document.getElementById("org-mensaje-publicar").innerHTML = "Publicación simulada. Revisá la vista previa; todavía no se guarda en el listado de proyectos.";
-        document.getElementById("org-resultado-publicacion").innerHTML = '<div class="org-mini-publicacion"><p class="etiqueta">VISTA PREVIA DEL PROYECTO</p><h3>' + orgTextoSeguro(nombre) + '</h3><p><strong>Área:</strong> ' + orgTextoSeguro(area) + '</p><p><strong>Modalidad:</strong> ' + orgTextoSeguro(modalidad) + '</p><p><strong>Ubicación:</strong> ' + orgTextoSeguro(ubicacion) + '</p><p><strong>Cupos:</strong> ' + orgTextoSeguro(cupos) + '</p><p><strong>Necesidad:</strong> ' + orgTextoSeguro(descripcion) + '</p><p><strong>Actividades:</strong> ' + orgTextoSeguro(actividades) + '</p><p><strong>Requisitos:</strong> ' + orgTextoSeguro(requisitos) + '</p></div>';
+    evento.preventDefault();
+
+    const formulario = document.getElementById("org-form-publicar");
+    const mensaje = document.getElementById("org-mensaje-publicar");
+    const boton = document.getElementById("org-boton-publicar");
+    const resultadoPublicacion = document.getElementById("org-resultado-publicacion");
+
+    if (boton.disabled) {
+        return;
+    }
+
+    const datos = new FormData(formulario);
+
+    const campos = [
+        "nombre",
+        "area",
+        "modalidad",
+        "ubicacion",
+        "cupos",
+        "descripcion",
+        "actividades",
+        "requisitos"
+    ];
+
+    mensaje.textContent = "";
+    resultadoPublicacion.innerHTML = "";
+
+    // Validar campos obligatorios
+    for (const campo of campos) {
+
+        if (orgEstaVacio(datos.get(campo) ?? "")) {
+
+            mensaje.textContent =
+                "Completá todos los campos del proyecto.";
+
+            return;
+        }
+    }
+
+    // Validar cantidad de cupos
+    const cupos = datos.get("cupos");
+
+    if (!orgSoloDigitos(cupos) || cupos < 1 || cupos > 10) {
+
+        mensaje.textContent =
+            "Ingresá una cantidad entera entre 1 y 10 cupos.";
+
+        return;
+    }
+
+    boton.disabled = true;
+    boton.textContent = "Publicando...";
+
+    try {
+
+        const respuesta = await fetch(
+            "../../controladores/OrganizacionControlador.php",
+            {
+                method: "POST",
+                body: datos
+            }
+        );
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.success) {
+
+            mensaje.textContent = resultado.mensaje
+                || "No se pudo publicar el proyecto.";
+
+            return;
+        }
+
+        mensaje.textContent = resultado.mensaje;
+
+        resultadoPublicacion.innerHTML = `
+            <div class="org-mini-publicacion">
+
+                <p class="etiqueta">PROYECTO PUBLICADO</p>
+
+                <h3>${orgTextoSeguro(datos.get("nombre"))}</h3>
+
+                <p><strong>Área:</strong>
+                    ${orgTextoSeguro(datos.get("area"))}
+                </p>
+
+                <p><strong>Modalidad:</strong>
+                    ${orgTextoSeguro(datos.get("modalidad"))}
+                </p>
+
+                <p><strong>Ubicación:</strong>
+                    ${orgTextoSeguro(datos.get("ubicacion"))}
+                </p>
+
+                <p><strong>Cupos:</strong>
+                    ${orgTextoSeguro(datos.get("cupos"))}
+                </p>
+
+                <p><strong>Necesidad:</strong>
+                    ${orgTextoSeguro(datos.get("descripcion"))}
+                </p>
+
+                <p><strong>Actividades:</strong>
+                    ${orgTextoSeguro(datos.get("actividades"))}
+                </p>
+
+                <p><strong>Requisitos:</strong>
+                    ${orgTextoSeguro(datos.get("requisitos"))}
+                </p>
+
+            </div>
+        `;
+
+        formulario.reset();
+
+    } catch (error) {
+
+        console.error(error);
+
+        mensaje.textContent =
+            "No se pudo confirmar la publicación. Verificá si el proyecto se guardó antes de volver a intentarlo.";
+
+    } finally {
+
+        boton.disabled = false;
+        boton.textContent = "Publicar proyecto";
     }
 }
 

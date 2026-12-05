@@ -43,9 +43,14 @@ $usuarioActual = exigirPerfil("ORGANIZACION");
         <div class="row">
             <section class="col-sm-8">
                 <div class="card org-tarjeta"><div class="card-body">
-                    <h2>Información del proyecto</h2><p class="org-descripcion">Completá todos los campos. Usá únicamente información de prueba.</p>
+                    <h2>Información del proyecto</h2><p class="org-descripcion">Completá todos los campos con la información del proyecto que deseás publicar.</p>
             
                     <form id="org-form-publicar">
+                        <input type="hidden" name="csrf_token"
+                         value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8") ?>">
+
+                        <input type="hidden" name="accion" value="publicar_proyecto">
+
                         <div class="org-campo"><label class="form-label" for="org-nombre-proyecto">Nombre del proyecto</label><input class="form-control" id="org-nombre-proyecto" name="nombre" maxlength="80" type="text" required></div>
                         <div class="row">
                             <div class="col-sm-6 org-campo"><label class="form-label" for="org-area">Área de trabajo</label><select class="form-select" id="org-area" name="area" required><option value="">Seleccioná un área</option><option value="Desarrollo web">Desarrollo web</option><option value="Bases de datos">Bases de datos</option><option value="Soporte tecnológico">Soporte tecnológico</option><option value="Capacitación digital">Capacitación digital</option></select></div>
@@ -53,19 +58,27 @@ $usuarioActual = exigirPerfil("ORGANIZACION");
                         </div>
                         <div class="row">
                             <div class="col-sm-8 org-campo"><label class="form-label" for="org-ubicacion">Ubicación de la organización</label><input class="form-control" id="org-ubicacion" name="ubicacion" maxlength="120" type="text" required></div>
-                            <div class="col-sm-4 org-campo"><label class="form-label" for="org-cupos">Cupos disponibles</label><input class="form-control" id="org-cupos" name="cupos" type="number" min="1" max="10" step="1" required><p class="ayuda">De 1 a 10 estudiantes en esta demostración.</p></div>
+                            <div class="col-sm-4 org-campo"><label class="form-label" for="org-cupos">Cupos disponibles</label><input class="form-control" id="org-cupos" name="cupos" type="number" min="1" max="10" step="1" required><p class="ayuda">De 1 a 10 estudiantes por proyecto.</p></div>
                         </div>
                         <div class="org-campo"><label class="form-label" for="org-descripcion-proyecto">Necesidad que se desea resolver</label><textarea class="form-control" id="org-descripcion-proyecto" name="descripcion" rows="3" maxlength="800" required></textarea></div>
                         <div class="org-campo"><label class="form-label" for="org-actividades">Actividades propuestas</label><textarea class="form-control" id="org-actividades" name="actividades" rows="3" maxlength="800" required></textarea></div>
                         <div class="org-campo"><label class="form-label" for="org-requisitos">Requisitos para participar</label><textarea class="form-control" id="org-requisitos" name="requisitos" rows="3" maxlength="600" required></textarea></div>
                         <p class="org-mensaje" id="org-mensaje-publicar" role="status" aria-live="polite"></p>
-                        <div class="org-acciones"><button class="btn btn-primary" id="org-boton-publicar" type="button">Publicar proyecto</button><a class="btn btn-light" href="organizacion-proyectos.php">Volver a mis proyectos</a></div>
+                        <div class="org-acciones">
+    <button class="btn btn-primary" id="org-boton-publicar" type="submit">
+        Publicar proyecto
+    </button>
+
+    <a class="btn btn-light" href="organizacion-proyectos.php">
+        Volver a mis proyectos
+    </a>
+</div>
                     </form>
                 </div></div>
             </section>
             <aside class="col-sm-4"><div class="org-guia"><p class="etiqueta">ANTES DE PUBLICAR</p><h2>Una propuesta clara conecta mejor.</h2><ul><li>Explicá el problema que necesita atención.</li><li>Indicá actividades concretas y alcanzables.</li><li>Definí los conocimientos que requiere el estudiante.</li></ul><p>Seleccionar a un estudiante es el paso previo a la revisión de su universidad.</p></div><div id="org-resultado-publicacion" class="org-resultado" role="status" aria-live="polite"></div></aside>
         </div>
-        <p class="org-demo">Vista de demostración · Datos ficticios. Los cambios se reinician al recargar o cambiar de página.</p>
+        
     </main>
     <footer class="pie">
         <div class="container pie-interior">
