@@ -132,30 +132,185 @@ function orgRegistrarDecision(codigo) {
     }
 }
 
-function orgGuardarPerfil() {
-    let nombre = document.getElementById("org-perfil-nombre").value;
-    let tipo = document.getElementById("org-perfil-tipo").value;
-    let encargado = document.getElementById("org-perfil-encargado").value;
-    let correo = document.getElementById("org-perfil-correo").value;
-    let telefono = document.getElementById("org-perfil-telefono").value;
-    let direccion = document.getElementById("org-perfil-direccion").value;
-    let descripcion = document.getElementById("org-perfil-descripcion").value;
+function orgMostrarPerfil(organizacion) {
 
-    if (orgEstaVacio(nombre) || orgEstaVacio(tipo) || orgEstaVacio(encargado) || orgEstaVacio(correo) || orgEstaVacio(telefono) || orgEstaVacio(direccion) || orgEstaVacio(descripcion)) {
-        document.getElementById("org-mensaje-perfil").innerHTML = "Completá todos los campos del perfil.";
-    } else if (!orgCorreoValido(correo)) {
-        document.getElementById("org-mensaje-perfil").innerHTML = "Revisá el formato del correo electrónico.";
-    } else if (telefono.length != 8 || !orgSoloDigitos(telefono)) {
-        document.getElementById("org-mensaje-perfil").innerHTML = "Ingresá un teléfono de 8 dígitos, sin espacios ni guiones.";
-    } else {
-        document.getElementById("org-vista-nombre").innerHTML = orgTextoSeguro(nombre);
-        document.getElementById("org-vista-tipo").innerHTML = orgTextoSeguro(tipo);
-        document.getElementById("org-vista-encargado").innerHTML = orgTextoSeguro(encargado);
-        document.getElementById("org-vista-correo").innerHTML = orgTextoSeguro(correo);
-        document.getElementById("org-vista-telefono").innerHTML = orgTextoSeguro(telefono);
-        document.getElementById("org-vista-direccion").innerHTML = orgTextoSeguro(direccion);
-        document.getElementById("org-vista-descripcion").innerHTML = orgTextoSeguro(descripcion);
-        document.getElementById("org-mensaje-perfil").innerHTML = "Vista del perfil actualizada. Los cambios son temporales y se reinician al recargar o cambiar de página.";
+    const campos = {
+        nombre: organizacion.nombre,
+        tipo: organizacion.tipo,
+        encargado: organizacion.persona_encargada,
+        correo: organizacion.correo_contacto,
+        telefono: organizacion.telefono,
+        direccion: organizacion.ubicacion,
+        descripcion: organizacion.descripcion
+    };
+
+    for (const campo in campos) {
+
+        const valor = campos[campo] ?? "";
+
+        document.getElementById("org-perfil-" + campo).value = valor;
+
+        document.getElementById("org-vista-" + campo).textContent = valor;
+    }
+
+    document.getElementById("org-nombre-cuenta").textContent =
+        organizacion.nombre;
+
+    const iniciales = organizacion.nombre
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(palabra => palabra.charAt(0))
+        .join("")
+        .toUpperCase();
+
+    document.getElementById("org-avatar-cuenta").textContent =
+        iniciales;
+}
+
+async function orgCargarPerfil() {
+
+    const mensaje = document.getElementById("org-mensaje-perfil");
+    const boton = document.getElementById("org-boton-perfil");
+
+    boton.disabled = true;
+
+    try {
+
+        const respuesta = await fetch(
+            "../../controladores/OrganizacionControlador.php",
+            {
+                method: "GET"
+            }
+        );
+
+        const datos = await respuesta.json();
+
+        if (!respuesta.ok || !datos.success) {
+
+            mensaje.textContent = datos.mensaje
+                || "No se pudo consultar el perfil.";
+
+            return false;
+        }
+
+        orgMostrarPerfil(datos.organizacion);
+
+        boton.disabled = false;
+
+        return true;
+
+    } catch (error) {
+
+        console.error(error);
+
+        mensaje.textContent =
+            "Ocurrió un error al cargar el perfil.";
+
+        return false;
+    }
+}
+
+async function orgGuardarPerfil(evento) {
+
+    evento.preventDefault();
+
+    const formulario = document.getElementById("org-form-perfil");
+    const mensaje = document.getElementById("org-mensaje-perfil");
+    const boton = document.getElementById("org-boton-perfil");
+
+    const datos = new FormData(formulario);
+
+    const campos = [
+        "nombre",
+        "tipo",
+        "encargado",
+        "correo",
+        "telefono",
+        "direccion",
+        "descripcion"
+    ];
+
+    mensaje.textContent = "";
+
+    // Validar campos vacíos
+    for (const campo of campos) {
+
+        if (orgEstaVacio(datos.get(campo))) {
+
+            mensaje.textContent =
+                "Completá todos los campos del perfil.";
+
+            return;
+        }
+    }
+
+    // Validar correo
+    if (!orgCorreoValido(datos.get("correo"))) {
+
+        mensaje.textContent =
+            "Revisá el formato del correo electrónico.";
+
+        return;
+    }
+
+    // Validar teléfono
+    const telefono = datos.get("telefono");
+
+    if (telefono.length !== 8 || !orgSoloDigitos(telefono)) {
+
+        mensaje.textContent =
+            "Ingresá un teléfono de 8 dígitos.";
+
+        return;
+    }
+
+    boton.disabled = true;
+    boton.textContent = "Guardando...";
+
+    try {
+
+        const respuesta = await fetch(
+            "../../controladores/OrganizacionControlador.php",
+            {
+                method: "POST",
+                body: datos
+            }
+        );
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.success) {
+
+            mensaje.textContent = resultado.mensaje
+                || "No se pudo actualizar el perfil.";
+
+            return;
+        }
+
+        const perfilCargado = await orgCargarPerfil();
+
+        if (perfilCargado) {
+
+            mensaje.textContent = resultado.mensaje;
+
+        } else {
+
+            mensaje.textContent =
+                "Perfil guardado, pero no se pudo actualizar la vista. Recargá la página.";
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        mensaje.textContent =
+            "No se pudo comunicar con el servidor.";
+
+    } finally {
+
+        boton.disabled = false;
+        boton.textContent = "Guardar cambios";
     }
 }
 
@@ -180,8 +335,10 @@ if (document.getElementById("org-guardar-lucia") != null) {
         orgRegistrarDecision("andrea");
     });
 }
-if (document.getElementById("org-boton-perfil") != null) {
-    document.getElementById("org-boton-perfil").addEventListener("click", function() {
-        orgGuardarPerfil();
-    });
+if (document.getElementById("org-form-perfil") != null) {
+
+    document.getElementById("org-form-perfil")
+        .addEventListener("submit", orgGuardarPerfil);
+
+    orgCargarPerfil();
 }
