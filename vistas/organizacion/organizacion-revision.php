@@ -37,38 +37,253 @@ $usuarioActual = exigirPerfil("ORGANIZACION");
     </nav>
     <main class="container org-contenido" id="contenido">
         <div class="org-titulo-pagina">
-            <div><p class="etiqueta">UNA DECISIÓN QUE ABRE EL SIGUIENTE PASO</p><h1>Revisar postulaciones</h1><p class="org-descripcion">Consultá los perfiles y registrá una decisión para cada estudiante.</p></div>
+            <div><p class="etiqueta">UNA DECISIÓN QUE ABRE EL SIGUIENTE PASO</p><h1>Revisar postulación</h1><p class="org-descripcion">Consultá la información del estudiante y registrá una decisión.</p>
+</div>
             <a class="btn btn-light" href="organizacion-postulaciones.php">← Volver al listado</a>
         </div>
-        <div class="org-aviso">Las decisiones de esta vista son temporales. Una selección permite continuar con la solicitud a la universidad; la aprobación universitaria se gestiona en su módulo.</div>
-        <article class="card org-tarjeta org-postulante" id="postulante-lucia">
-            <div class="card-body">
-                <div class="org-encabezado-postulante"><div class="org-identidad"><span class="org-iniciales" aria-hidden="true">LM</span><div><p class="etiqueta">POSTULACIÓN RECIBIDA</p><h2>Lucía Mora</h2><p class="org-descripcion">Ingeniería en Sistemas · Universidad de ejemplo</p></div></div><p id="org-estado-lucia" class="org-estado" role="status">Pendiente de revisión</p></div>
-                <p class="org-proyecto-elegido"><strong>Proyecto:</strong> Sistema de inventario solidario</p>
-                <div class="row"><div class="col-sm-7"><h3>Motivo para participar</h3><p>Quiero aplicar mis conocimientos para que la organización pueda llevar un mejor control de sus donaciones.</p><h3>Conocimientos</h3><p>HTML, CSS y fundamentos de bases de datos.</p></div><div class="col-sm-5"><h3>Disponibilidad</h3><p>Disponibilidad virtual entre semana y presencial los sábados.</p><p class="org-aclaracion">Datos ficticios para presentar el flujo de revisión.</p></div></div>
-                <div class="org-decision"><label class="form-label" for="org-decision-lucia">Decisión de la organización</label><select class="form-select" id="org-decision-lucia"><option value="">Seleccioná una opción</option><option value="seleccionar">Seleccionar estudiante</option><option value="no-seleccionar">No seleccionar</option><option value="pendiente">Mantener pendiente</option></select><button class="btn btn-primary" id="org-guardar-lucia" type="button">Registrar decisión</button></div>
-                <p class="org-mensaje" id="org-mensaje-lucia" role="status" aria-live="polite"></p>
+       <div class="org-aviso">
+
+    La aceptación del estudiante permite continuar
+    con la solicitud de aprobación universitaria.
+    Esta decisión no equivale a una asignación definitiva.
+
+</div>
+<p class="org-mensaje"
+   id="org-mensaje-revision"
+   role="status"
+   aria-live="polite">
+
+    Cargando información de la postulación...
+
+</p>
+
+<article class="card org-tarjeta org-postulante"
+         id="org-detalle-postulacion"
+         hidden>
+
+    <div class="card-body">
+
+        <div class="org-encabezado-postulante">
+
+            <div class="org-identidad">
+
+                <span class="org-iniciales"
+                      id="org-postulante-iniciales"
+                      aria-hidden="true">
+                </span>
+
+                <div>
+
+                    <p class="etiqueta">
+                        POSTULACIÓN RECIBIDA
+                    </p>
+
+                    <h2 id="org-postulante-nombre"></h2>
+
+                    <p class="org-descripcion"
+                       id="org-postulante-formacion">
+                    </p>
+
+                </div>
+
             </div>
-        </article>
-        <article class="card org-tarjeta org-postulante" id="postulante-daniel">
-            <div class="card-body">
-                <div class="org-encabezado-postulante"><div class="org-identidad"><span class="org-iniciales" aria-hidden="true">DS</span><div><p class="etiqueta">POSTULACIÓN RECIBIDA</p><h2>Daniel Solís</h2><p class="org-descripcion">Ingeniería Informática · Universidad de ejemplo</p></div></div><p id="org-estado-daniel" class="org-estado" role="status">Pendiente de revisión</p></div>
-                <p class="org-proyecto-elegido"><strong>Proyecto:</strong> Sistema de inventario solidario</p>
-                <div class="row"><div class="col-sm-7"><h3>Motivo para participar</h3><p>Me interesa colaborar con una solución que facilite el trabajo diario y el registro de materiales.</p><h3>Conocimientos</h3><p>Modelado de datos y manejo básico de SQL.</p></div><div class="col-sm-5"><h3>Disponibilidad</h3><p>Disponibilidad mixta por las tardes.</p><p class="org-aclaracion">Datos ficticios para presentar el flujo de revisión.</p></div></div>
-                <div class="org-decision"><label class="form-label" for="org-decision-daniel">Decisión de la organización</label><select class="form-select" id="org-decision-daniel"><option value="">Seleccioná una opción</option><option value="seleccionar">Seleccionar estudiante</option><option value="no-seleccionar">No seleccionar</option><option value="pendiente">Mantener pendiente</option></select><button class="btn btn-primary" id="org-guardar-daniel" type="button">Registrar decisión</button></div>
-                <p class="org-mensaje" id="org-mensaje-daniel" role="status" aria-live="polite"></p>
+
+            <p class="org-estado"
+               id="org-postulante-estado"
+               role="status">
+            </p>
+
+        </div>
+
+        <p class="org-proyecto-elegido">
+
+            <strong>Proyecto:</strong>
+
+            <span id="org-postulante-proyecto"></span>
+
+        </p>
+
+        <div class="row">
+
+            <div class="col-sm-7">
+
+                <h3>Motivo para participar</h3>
+
+                <p id="org-postulante-motivacion"></p>
+
+                <h3>Conocimientos</h3>
+
+                <p id="org-postulante-habilidades"></p>
+
+                <h3>Correo electrónico</h3>
+
+                <p id="org-postulante-correo"></p>
+
             </div>
-        </article>
-        <article class="card org-tarjeta org-postulante" id="postulante-andrea">
-            <div class="card-body">
-                <div class="org-encabezado-postulante"><div class="org-identidad"><span class="org-iniciales" aria-hidden="true">AR</span><div><p class="etiqueta">POSTULACIÓN RECIBIDA</p><h2>Andrea Rojas</h2><p class="org-descripcion">Ingeniería en Sistemas · Universidad de ejemplo</p></div></div><p id="org-estado-andrea" class="org-estado" role="status">Pendiente de revisión</p></div>
-                <p class="org-proyecto-elegido"><strong>Proyecto:</strong> Sitio web para nuestra comunidad</p>
-                <div class="row"><div class="col-sm-7"><h3>Motivo para participar</h3><p>Me gustaría ayudar a que más personas conozcan los servicios y las actividades de la fundación.</p><h3>Conocimientos</h3><p>HTML, CSS, JavaScript y organización de contenidos.</p></div><div class="col-sm-5"><h3>Disponibilidad</h3><p>Disponibilidad virtual por las noches.</p><p class="org-aclaracion">Datos ficticios para presentar el flujo de revisión.</p></div></div>
-                <div class="org-decision"><label class="form-label" for="org-decision-andrea">Decisión de la organización</label><select class="form-select" id="org-decision-andrea"><option value="">Seleccioná una opción</option><option value="seleccionar">Seleccionar estudiante</option><option value="no-seleccionar">No seleccionar</option><option value="pendiente">Mantener pendiente</option></select><button class="btn btn-primary" id="org-guardar-andrea" type="button">Registrar decisión</button></div>
-                <p class="org-mensaje" id="org-mensaje-andrea" role="status" aria-live="polite"></p>
+
+            <div class="col-sm-5">
+
+                <h3>Disponibilidad</h3>
+
+                <p id="org-postulante-disponibilidad"></p>
+
+                <h3>Teléfono</h3>
+
+                <p id="org-postulante-telefono"></p>
+
+                <h3>Fecha de postulación</h3>
+
+                <p id="org-postulante-fecha"></p>
+
             </div>
-        </article>
-        <p class="org-demo">Vista de demostración · Datos ficticios. Los cambios se reinician al recargar o cambiar de página.</p>
+
+        </div>
+
+        <hr>
+
+        <h3>Capacidad del proyecto</h3>
+
+        <div class="row text-center mb-4">
+
+            <div class="col-4">
+
+                <p class="org-descripcion">
+                    Cupos totales
+                </p>
+
+                <h2 id="org-cupos-totales">0</h2>
+
+            </div>
+
+            <div class="col-4">
+
+                <p class="org-descripcion">
+                    Cupos ocupados
+                </p>
+
+                <h2 id="org-cupos-ocupados">0</h2>
+
+            </div>
+
+            <div class="col-4">
+
+                <p class="org-descripcion">
+                    Cupos disponibles
+                </p>
+
+                <h2 id="org-cupos-disponibles">0</h2>
+
+            </div>
+
+        </div>
+
+        <hr>
+
+        <form id="org-form-decision" hidden>
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+
+            <input type="hidden"
+                   name="accion"
+                   value="decidir_postulacion">
+
+            <input type="hidden"
+                   name="id_postulacion"
+                   id="org-id-postulacion">
+
+            <div class="mb-3">
+
+                <label class="form-label"
+                       for="org-decision-estado">
+
+                    Decisión de la organización
+
+                </label>
+
+                <select class="form-select"
+                        id="org-decision-estado"
+                        name="estado"
+                        required>
+
+                    <option value="">
+                        Seleccioná una opción
+                    </option>
+
+                    <option value="ACEPTADA">
+                        Aceptar estudiante
+                    </option>
+
+                    <option value="RECHAZADA">
+                        Rechazar postulación
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label class="form-label"
+                       for="org-decision-observacion">
+
+                    Observaciones
+
+                </label>
+
+                <textarea class="form-control"
+                          id="org-decision-observacion"
+                          name="observacion"
+                          rows="4"
+                          maxlength="500"
+                          placeholder="Escribí una observación sobre la decisión..."></textarea>
+
+                <small class="org-descripcion">
+                    Campo opcional. Máximo 500 caracteres.
+                </small>
+
+            </div>
+
+            <button class="btn btn-primary"
+                    id="org-boton-decision"
+                    type="submit"
+                    disabled>
+
+                Registrar decisión
+
+            </button>
+
+        </form>
+
+        <section id="org-decision-registrada" hidden>
+
+            <h3>Decisión registrada</h3>
+
+            <p>
+
+                <strong>Fecha de decisión:</strong>
+
+                <span id="org-fecha-decision"></span>
+
+            </p>
+
+            <h3>Observaciones</h3>
+
+            <p id="org-observacion-registrada"></p>
+
+        </section>
+
+        <p class="org-mensaje"
+           id="org-mensaje-decision"
+           role="status"
+           aria-live="polite">
+        </p>
+
+    </div>
+
+</article>
+
     </main>
     <footer class="pie">
         <div class="container pie-interior">
@@ -76,6 +291,6 @@ $usuarioActual = exigirPerfil("ORGANIZACION");
             <p>Proyecto académico · Grupo 4 · SC-502 · 2026</p>
         </div>
     </footer>
-    <script src="../../js/organizacion.js"></script>
+    <script src="../../js/organizacion.js?v=5"></script>
 </body>
 </html>
