@@ -491,9 +491,9 @@ function orgMostrarProyectos(proyectos) {
                         ` : ""}
 
                         <a class="btn btn-light"
-                           href="organizacion-postulaciones.php">
-                            Consultar postulaciones
-                        </a>
+   href="organizacion-postulaciones.php?id_proyecto=${id}">
+    Consultar postulaciones
+</a>
 
                     </div>
 
@@ -809,50 +809,572 @@ async function orgCerrarProyecto(idProyecto, boton) {
     }
 }
 
-// 4. POSTULACIONES (DEMOSTRACIÓN PENDIENTE DE INTEGRACIÓN)
+// 4. GESTIÓN DE POSTULACIONES
 
-// Todos los datos que se usan en esta tabla son ejemplos fijos.
-function orgFilaPostulacion(nombre, carrera, proyecto, codigo) {
-    return '<tr><th scope="row"><strong>' + nombre + '</strong><span class="org-secundario">' + carrera + '</span></th><td>' + proyecto + '</td><td><span class="org-estado">Pendiente</span></td><td><a class="org-enlace-tabla" href="organizacion-revision.php#postulante-' + codigo + '">Revisar postulación →</a></td></tr>';
+function orgEstadoPostulacion(estado) {
+
+    const estados = {
+
+        PENDIENTE: "Pendiente de revisión",
+        ACEPTADA: "Aceptada",
+        RECHAZADA: "Rechazada",
+        RETIRADA: "Retirada"
+    };
+
+    return estados[estado] ?? "Estado desconocido";
 }
 
-function orgFiltrarPostulaciones() {
-    let filtro = document.getElementById("org-filtro-proyecto").value;
-    let filas = "";
-    let cantidad = 0;
-    if (filtro == "todos" || filtro == "inventario") {
-        filas += orgFilaPostulacion("Lucía Mora", "Ingeniería en Sistemas", "Sistema de inventario solidario", "lucia");
-        filas += orgFilaPostulacion("Daniel Solís", "Ingeniería Informática", "Sistema de inventario solidario", "daniel");
-        cantidad += 2;
-    }
-    if (filtro == "todos" || filtro == "web") {
-        filas += orgFilaPostulacion("Andrea Rojas", "Ingeniería en Sistemas", "Sitio web para nuestra comunidad", "andrea");
-        cantidad++;
-    }
-    if (cantidad == 0) {
-        filas = '<tr><td colspan="4"><div class="org-vacio">Este proyecto todavía no tiene postulaciones.</div></td></tr>';
-    }
-    document.getElementById("org-lista-postulaciones").innerHTML = filas;
-    if (cantidad == 1) {
-        document.getElementById("org-cantidad-postulaciones").innerHTML = "1 postulación para revisar.";
-    } else {
-        document.getElementById("org-cantidad-postulaciones").innerHTML = cantidad + " postulaciones para revisar.";
+function orgClaseEstadoPostulacion(estado) {
+
+    const clases = {
+
+        PENDIENTE: "org-estado",
+        ACEPTADA: "org-estado org-estado-aprobado",
+        RECHAZADA: "org-estado org-estado-cerrado",
+        RETIRADA: "org-estado org-estado-cerrado"
+    };
+
+    return clases[estado] ?? "org-estado";
+}
+
+async function orgCargarFiltroProyectos() {
+
+    const filtro = document.getElementById("org-filtro-proyecto");
+
+    const mensaje = document.getElementById("org-mensaje-postulaciones");
+
+    filtro.disabled = true;
+
+    try {
+
+        const respuesta = await fetch(
+            ORG_CONTROLADOR + "?accion=listar_proyectos"
+        );
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.success) {
+
+            mensaje.textContent = resultado.mensaje
+                || "No se pudieron cargar los proyectos.";
+
+            return false;
+        }
+
+        filtro.innerHTML =
+            '<option value="0">Todos los proyectos</option>';
+
+        for (const proyecto of resultado.proyectos) {
+
+            const opcion = document.createElement("option");
+
+            opcion.value = proyecto.id_proyecto;
+
+            opcion.textContent = proyecto.titulo;
+
+            filtro.appendChild(opcion);
+        }
+
+        // Obtener el proyecto seleccionado desde la URL
+        const parametros = new URLSearchParams(
+            window.location.search
+        );
+
+        const idProyecto = parametros.get("id_proyecto");
+
+        if (idProyecto !== null) {
+
+            const existe = Array.from(filtro.options).some(
+                opcion => opcion.value === idProyecto
+            );
+
+            if (existe) {
+
+                filtro.value = idProyecto;
+            }
+        }
+
+        filtro.disabled = false;
+
+        return true;
+
+    } catch (error) {
+
+        console.error(error);
+
+        mensaje.textContent =
+            "No se pudieron cargar los proyectos.";
+
+        return false;
     }
 }
 
-function orgRegistrarDecision(codigo) {
-    let decision = document.getElementById("org-decision-" + codigo).value;
-    if (decision == "seleccionar") {
-        document.getElementById("org-estado-" + codigo).innerHTML = '<span class="org-estado-aprobado">Seleccionado · falta aprobación universitaria</span>';
-        document.getElementById("org-mensaje-" + codigo).innerHTML = "Selección simulada registrada en esta pantalla. El estudiante debe solicitar la aprobación a su universidad; el proyecto aún no está asignado.";
-    } else if (decision == "no-seleccionar") {
-        document.getElementById("org-estado-" + codigo).innerHTML = '<span class="org-estado-cerrado">No seleccionado</span>';
-        document.getElementById("org-mensaje-" + codigo).innerHTML = "Decisión simulada registrada en esta pantalla. No se ha enviado ninguna notificación.";
-    } else if (decision == "pendiente") {
-        document.getElementById("org-estado-" + codigo).innerHTML = "Pendiente de revisión";
-        document.getElementById("org-mensaje-" + codigo).innerHTML = "La postulación se mantiene pendiente de revisión en esta pantalla.";
-    } else {
-        document.getElementById("org-mensaje-" + codigo).innerHTML = "Seleccioná una decisión antes de registrarla.";
+function orgMostrarPostulaciones(postulaciones) {
+
+    const contenedor = document.getElementById(
+        "org-lista-postulaciones"
+    );
+
+    const cantidad = document.getElementById(
+        "org-cantidad-postulaciones"
+    );
+
+    contenedor.innerHTML = "";
+
+    cantidad.textContent = postulaciones.length === 1
+        ? "1 postulación encontrada."
+        : postulaciones.length + " postulaciones encontradas.";
+
+    if (postulaciones.length === 0) {
+
+        contenedor.innerHTML = `
+            <tr>
+                <td colspan="4">
+                    <div class="org-vacio">
+                        No se encontraron postulaciones.
+                    </div>
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    const filas = postulaciones.map(function(postulacion) {
+
+        const id = Number(postulacion.id_postulacion);
+
+        const nombre = orgTextoSeguro(
+            postulacion.nombre + " " + postulacion.apellidos
+        );
+
+        const carrera = orgTextoSeguro(postulacion.carrera);
+
+        const proyecto = orgTextoSeguro(postulacion.proyecto);
+
+        const estado = orgEstadoPostulacion(postulacion.estado);
+
+        const clase = orgClaseEstadoPostulacion(postulacion.estado);
+
+        return `
+            <tr>
+
+                <th scope="row">
+
+                    <strong>${nombre}</strong>
+
+                    <span class="org-secundario">
+                        ${carrera}
+                    </span>
+
+                </th>
+
+                <td>${proyecto}</td>
+
+                <td>
+
+                    <span class="${clase}">
+                        ${estado}
+                    </span>
+
+                </td>
+
+                <td>
+
+                    <a class="org-enlace-tabla"
+                       href="organizacion-revision.php?id_postulacion=${id}">
+
+                        ${postulacion.estado === "PENDIENTE"
+                            ? "Revisar postulación"
+                            : "Ver detalle"} →
+
+                    </a>
+
+                </td>
+
+            </tr>
+        `;
+    });
+
+    contenedor.innerHTML = filas.join("");
+}
+
+async function orgCargarPostulaciones() {
+
+    const filtro = document.getElementById("org-filtro-proyecto");
+
+    const mensaje = document.getElementById("org-mensaje-postulaciones");
+
+    const contenedor = document.getElementById("org-lista-postulaciones");
+
+    const cantidad = document.getElementById("org-cantidad-postulaciones");
+
+    filtro.disabled = true;
+
+    mensaje.textContent = "";
+
+    cantidad.textContent = "Cargando postulaciones...";
+
+    contenedor.innerHTML = `
+        <tr>
+            <td colspan="4">
+                Cargando postulaciones...
+            </td>
+        </tr>
+    `;
+
+    try {
+
+        const respuesta = await fetch(
+            ORG_CONTROLADOR
+            + "?accion=listar_postulaciones&id_proyecto="
+            + encodeURIComponent(filtro.value)
+        );
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.success) {
+
+            mensaje.textContent = resultado.mensaje
+                || "No se pudieron consultar las postulaciones.";
+
+            contenedor.innerHTML = "";
+
+            cantidad.textContent = "Consulta no disponible.";
+
+            return false;
+        }
+
+        orgMostrarPostulaciones(resultado.postulaciones);
+
+        return true;
+
+    } catch (error) {
+
+        console.error(error);
+
+        mensaje.textContent =
+            "No se pudo comunicar con el servidor.";
+
+        contenedor.innerHTML = "";
+
+        cantidad.textContent = "Consulta no disponible.";
+
+        return false;
+
+    } finally {
+
+        filtro.disabled = false;
+    }
+}
+
+function orgMostrarPostulacion(postulacion) {
+
+    const nombreCompleto =
+        postulacion.nombre + " " + postulacion.apellidos;
+
+    const iniciales = nombreCompleto
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(palabra => palabra.charAt(0))
+        .join("")
+        .toUpperCase();
+
+    const campos = {
+
+        "org-postulante-iniciales": iniciales,
+
+        "org-postulante-nombre": nombreCompleto,
+
+        "org-postulante-formacion":
+            postulacion.carrera + " · " + postulacion.universidad,
+
+        "org-postulante-proyecto": postulacion.proyecto,
+
+        "org-postulante-motivacion": postulacion.motivacion,
+
+        "org-postulante-habilidades": postulacion.habilidades,
+
+        "org-postulante-correo": postulacion.correo,
+
+        "org-postulante-telefono": postulacion.telefono,
+
+        "org-postulante-disponibilidad": postulacion.disponibilidad,
+
+        "org-postulante-fecha": postulacion.fecha_postulacion,
+
+        "org-cupos-totales": postulacion.cupos,
+
+        "org-cupos-ocupados": postulacion.cupos_ocupados,
+
+        "org-cupos-disponibles": postulacion.cupos_disponibles
+    };
+
+    for (const campo in campos) {
+
+        document.getElementById(campo).textContent =
+            campos[campo] ?? "No registrado";
+    }
+
+    const estado = document.getElementById("org-postulante-estado");
+
+    estado.textContent = orgEstadoPostulacion(postulacion.estado);
+
+    estado.className = orgClaseEstadoPostulacion(postulacion.estado);
+
+    const formulario = document.getElementById("org-form-decision");
+
+    const decisionRegistrada = document.getElementById(
+        "org-decision-registrada"
+    );
+
+    const boton = document.getElementById("org-boton-decision");
+
+    const selector = document.getElementById("org-decision-estado");
+
+    const pendiente = postulacion.estado === "PENDIENTE";
+
+    const finalizado = postulacion.estado_proyecto === "FINALIZADO";
+
+    const puedeDecidir = pendiente && !finalizado;
+
+    formulario.reset();
+
+    document.getElementById("org-id-postulacion").value =
+        postulacion.id_postulacion;
+
+    formulario.hidden = !puedeDecidir;
+
+    decisionRegistrada.hidden = pendiente;
+
+    boton.disabled = !puedeDecidir;
+
+    // Impedir seleccionar aceptación cuando no hay cupos
+    selector.querySelector('option[value="ACEPTADA"]').disabled =
+        Number(postulacion.cupos_disponibles) <= 0;
+
+    document.getElementById("org-fecha-decision").textContent =
+        postulacion.fecha_decision || "No registrada";
+
+    document.getElementById("org-observacion-registrada").textContent =
+        postulacion.observacion_org || "Sin observaciones.";
+
+    const mensaje = document.getElementById("org-mensaje-decision");
+
+    mensaje.textContent = "";
+
+    if (pendiente && finalizado) {
+
+        mensaje.textContent =
+            "El proyecto está finalizado y no permite nuevas decisiones.";
+
+    } else if (
+        puedeDecidir
+        && Number(postulacion.cupos_disponibles) <= 0
+    ) {
+
+        mensaje.textContent =
+            "El proyecto no tiene cupos disponibles. Solo podés rechazar la postulación.";
+    }
+
+    document.getElementById("org-detalle-postulacion").hidden = false;
+}
+
+async function orgCargarPostulacion() {
+
+    const mensaje = document.getElementById("org-mensaje-revision");
+
+    const detalle = document.getElementById("org-detalle-postulacion");
+
+    const boton = document.getElementById("org-boton-decision");
+
+    const parametros = new URLSearchParams(
+        window.location.search
+    );
+
+    const idPostulacion = parametros.get("id_postulacion");
+
+    boton.disabled = true;
+
+    detalle.hidden = true;
+
+    mensaje.textContent = "Cargando información de la postulación...";
+
+    if (
+        !orgSoloDigitos(idPostulacion)
+        || Number(idPostulacion) < 1
+    ) {
+
+        mensaje.textContent =
+            "No se seleccionó una postulación válida.";
+
+        return false;
+    }
+
+    try {
+
+        const respuesta = await fetch(
+            ORG_CONTROLADOR
+            + "?accion=obtener_postulacion&id_postulacion="
+            + encodeURIComponent(idPostulacion)
+        );
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.success) {
+
+            mensaje.textContent = resultado.mensaje
+                || "No se pudo consultar la postulación.";
+
+            return false;
+        }
+
+        orgMostrarPostulacion(resultado.postulacion);
+
+        mensaje.textContent = "";
+
+        return true;
+
+    } catch (error) {
+
+        console.error(error);
+
+        mensaje.textContent =
+            "No se pudo comunicar con el servidor.";
+
+        return false;
+    }
+}
+
+async function orgRegistrarDecision(evento) {
+
+    evento.preventDefault();
+
+    const formulario = document.getElementById("org-form-decision");
+
+    const mensaje = document.getElementById("org-mensaje-decision");
+
+    const mensajeGeneral = document.getElementById("org-mensaje-revision");
+
+    const boton = document.getElementById("org-boton-decision");
+
+    if (boton.disabled) {
+
+        return;
+    }
+
+    const datos = new FormData(formulario);
+
+    const estado = datos.get("estado");
+
+    const observacion = String(
+        datos.get("observacion") ?? ""
+    ).trim();
+
+    mensaje.textContent = "";
+
+    if (!["ACEPTADA", "RECHAZADA"].includes(estado)) {
+
+        mensaje.textContent =
+            "Seleccioná una decisión válida.";
+
+        return;
+    }
+
+    if (observacion.length > 500) {
+
+        mensaje.textContent =
+            "La observación no puede superar los 500 caracteres.";
+
+        return;
+    }
+
+    if (
+        estado === "ACEPTADA"
+        && Number(
+            document.getElementById("org-cupos-disponibles").textContent
+        ) <= 0
+    ) {
+
+        mensaje.textContent =
+            "El proyecto no tiene cupos disponibles.";
+
+        return;
+    }
+
+    const confirmado = confirm(
+        estado === "ACEPTADA"
+            ? "¿Deseás aceptar esta postulación? La decisión no se podrá modificar."
+            : "¿Deseás rechazar esta postulación? La decisión no se podrá modificar."
+    );
+
+    if (!confirmado) {
+
+        return;
+    }
+
+    datos.set("observacion", observacion);
+
+    boton.disabled = true;
+
+    boton.textContent = "Registrando...";
+
+    let permitirReintento = false;
+
+    try {
+
+        const respuesta = await fetch(
+            ORG_CONTROLADOR,
+            {
+                method: "POST",
+                body: datos
+            }
+        );
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.success) {
+
+            if (respuesta.status === 409) {
+
+                await orgCargarPostulacion();
+
+                mensajeGeneral.textContent = resultado.mensaje
+                    || "La postulación cambió de estado o capacidad.";
+
+            } else {
+
+                mensaje.textContent = resultado.mensaje
+                    || "No se pudo registrar la decisión.";
+
+                permitirReintento = respuesta.status === 400;
+            }
+
+            return;
+        }
+
+        const actualizado = await orgCargarPostulacion();
+
+        mensajeGeneral.textContent = actualizado
+            ? resultado.mensaje
+            : "Decisión registrada, pero no se pudo actualizar la vista. Recargá la página.";
+
+    } catch (error) {
+
+        console.error(error);
+
+        mensajeGeneral.textContent =
+            "No se pudo confirmar la decisión. Recargá la página para verificar el estado.";
+
+    } finally {
+
+        boton.textContent = "Registrar decisión";
+
+        if (permitirReintento && !formulario.hidden) {
+
+            boton.disabled = false;
+        }
     }
 }
 
@@ -863,22 +1385,39 @@ if (document.getElementById("org-form-publicar") != null) {
     document.getElementById("org-form-publicar")
         .addEventListener("submit", orgPublicarProyecto);
 }
-if (document.getElementById("org-filtro-proyecto") != null) {
-    document.getElementById("org-filtro-proyecto").addEventListener("change", function() {
-        orgFiltrarPostulaciones();
+
+// Inicializar la vista de postulaciones
+if (document.getElementById("org-lista-postulaciones") != null) {
+
+    document.getElementById("org-filtro-proyecto")
+        .addEventListener("change", orgCargarPostulaciones);
+
+    orgCargarFiltroProyectos().then(function(cargado) {
+
+        if (cargado) {
+
+            orgCargarPostulaciones();
+
+        } else {
+
+            document.getElementById("org-lista-postulaciones")
+                .innerHTML = "";
+
+            document.getElementById("org-cantidad-postulaciones")
+                .textContent = "No se pudieron cargar las postulaciones.";
+        }
     });
 }
-if (document.getElementById("org-guardar-lucia") != null) {
-    document.getElementById("org-guardar-lucia").addEventListener("click", function() {
-        orgRegistrarDecision("lucia");
-    });
-    document.getElementById("org-guardar-daniel").addEventListener("click", function() {
-        orgRegistrarDecision("daniel");
-    });
-    document.getElementById("org-guardar-andrea").addEventListener("click", function() {
-        orgRegistrarDecision("andrea");
-    });
+
+// Inicializar la vista de revisión
+if (document.getElementById("org-form-decision") != null) {
+
+    document.getElementById("org-form-decision")
+        .addEventListener("submit", orgRegistrarDecision);
+
+    orgCargarPostulacion();
 }
+
 if (document.getElementById("org-form-perfil") != null) {
 
     document.getElementById("org-form-perfil")
