@@ -19,16 +19,7 @@ function responder($codigo, $datos) {
 // Validar los datos de un proyecto
 function validarDatosProyecto() {
 
-    // Obtener la organización autenticada
-    $organizacion = obtenerOrganizacion($idUsuario);
-
-    if (!$organizacion) {
-
-        responder(404, [
-            "success" => false,
-            "mensaje" => "No se encontró la organización."
-        ]);
-    }
+    
 
     // Campos obligatorios
     $campos = [
@@ -132,18 +123,6 @@ function validarDatosProyecto() {
         ]);
     }
 
-    // Registrar el proyecto
-    $idProyecto = publicarProyecto(
-    $idOrganizacion,
-    $datos["titulo"],
-    $datos["descripcion"],
-    $datos["area"],
-    $datos["modalidad"],
-    $datos["ubicacion"],
-    $datos["cupos"],
-    $datos["requisitos"],
-    $datos["actividades"]
-);
         return [
         "titulo" => $titulo,
         "descripcion" => $descripcion,
@@ -162,19 +141,6 @@ function registrarProyecto($idUsuario) {
     $idOrganizacion = obtenerIdOrganizacion($idUsuario);
 
     $datos = validarDatosProyecto();
-
-
-    $idProyecto = publicarProyecto(
-        $idOrganizacion,
-        $titulo,
-        $descripcion,
-        $area,
-        $modalidad,
-        $ubicacion,
-        $cupos,
-        $requisitos,
-        $actividades
-    );
 
     if ($idProyecto > 0) {
 
@@ -411,6 +377,239 @@ function finalizarPublicacion($idUsuario) {
     ]);
 }
 
+// Validar el identificador de una postulación
+function validarIdPostulacion($valor) {
+
+    $idPostulacion = filter_var(
+        $valor,
+        FILTER_VALIDATE_INT,
+        [
+            "options" => [
+                "min_range" => 1
+            ]
+        ]
+    );
+
+    if ($idPostulacion === false) {
+
+        responder(400, [
+            "success" => false,
+            "mensaje" => "El identificador de la postulación no es válido."
+        ]);
+    }
+
+    return $idPostulacion;
+}
+
+// Consultar las postulaciones de la organización
+function consultarPostulaciones($idUsuario) {
+
+    $idOrganizacion = obtenerIdOrganizacion($idUsuario);
+
+    $filtro = $_GET["id_proyecto"] ?? "0";
+
+    $idProyecto = filter_var(
+        $filtro,
+        FILTER_VALIDATE_INT,
+        [
+            "options" => [
+                "min_range" => 0
+            ]
+        ]
+    );
+
+    if ($idProyecto === false) {
+
+        responder(400, [
+            "success" => false,
+            "mensaje" => "El filtro de proyecto no es válido."
+        ]);
+    }
+
+    // Verificar que el proyecto pertenezca a la organización
+    if (
+        $idProyecto > 0
+        && !obtenerProyecto($idProyecto, $idOrganizacion)
+    ) {
+
+        responder(404, [
+            "success" => false,
+            "mensaje" => "No se encontró el proyecto."
+        ]);
+    }
+
+    $postulaciones = listarPostulaciones(
+        $idOrganizacion,
+        $idProyecto
+    );
+
+    responder(200, [
+        "success" => true,
+        "postulaciones" => $postulaciones,
+        "total" => count($postulaciones)
+    ]);
+}
+
+// Consultar el detalle de una postulación
+function consultarPostulacion($idUsuario) {
+
+    $idOrganizacion = obtenerIdOrganizacion($idUsuario);
+
+    $idPostulacion = validarIdPostulacion(
+        $_GET["id_postulacion"] ?? ""
+    );
+
+    $postulacion = obtenerPostulacion(
+        $idPostulacion,
+        $idOrganizacion
+    );
+
+    if (!$postulacion) {
+
+        responder(404, [
+            "success" => false,
+            "mensaje" => "No se encontró la postulación."
+        ]);
+    }
+
+    $postulacion["cupos_disponibles"] = max(
+        0,
+        (int) $postulacion["cupos"]
+        - (int) $postulacion["cupos_ocupados"]
+    );
+
+    responder(200, [
+        "success" => true,
+        "postulacion" => $postulacion
+    ]);
+}
+
+// Registrar la aceptación o rechazo de una postulación
+function decidirPostulacion($idUsuario) {
+
+    $idOrganizacion = obtenerIdOrganizacion($idUsuario);
+
+    $idPostulacion = validarIdPostulacion(
+        $_POST["id_postulacion"] ?? ""
+    );
+
+    $estado = $_POST["estado"] ?? "";
+
+    $observacion = $_POST["observacion"] ?? "";
+
+    // Validar la decisión
+    if (!in_array($estado, ["ACEPTADA", "RECHAZADA"], true)) {
+
+        responder(400, [
+            "success" => false,
+            "mensaje" => "La decisión seleccionada no es válida."
+        ]);
+    }
+
+    // Validar las observaciones
+    if (!is_string($observacion)) {
+
+        responder(400, [
+            "success" => false,
+            "mensaje" => "La observación no es válida."
+        ]);
+    }
+
+    $observacion = trim($observacion);
+
+    if (mb_strlen($observacion) > 500) {
+
+        responder(400, [
+            "success" => false,
+            "mensaje" => "La observación no puede superar los 500 caracteres."
+        ]);
+    }
+
+    // Registrar la decisión en el modelo
+    $resultado = actualizarEstadoPostulacion(
+        $idPostulacion,
+        $idOrganizacion,
+        $estado,
+        $observacion
+    );
+
+    switch ($resultado) {
+
+        case "OK":
+
+            responder(200, [
+                "success" => true,
+                "mensaje" => $estado === "ACEPTADA"
+                    ? "Postulación aceptada correctamente. Pendiente de aprobación universitaria."
+                    : "Postulación rechazada correctamente.",
+                "estado" => $estado
+            ]);
+
+            break;
+
+        case "NO_ENCONTRADA":
+
+            responder(404, [
+                "success" => false,
+                "mensaje" => "No se encontró la postulación."
+            ]);
+
+            break;
+
+        case "NO_PENDIENTE":
+
+            responder(409, [
+                "success" => false,
+                "mensaje" => "Esta postulación ya no se encuentra pendiente."
+            ]);
+
+            break;
+
+        case "SIN_CUPOS":
+
+            responder(409, [
+                "success" => false,
+                "mensaje" => "El proyecto no tiene cupos disponibles."
+            ]);
+
+            break;
+
+        case "PROYECTO_FINALIZADO":
+
+            responder(409, [
+                "success" => false,
+                "mensaje" => "No se pueden registrar decisiones en un proyecto finalizado."
+            ]);
+
+            break;
+
+        case "ESTADO_INVALIDO":
+
+            responder(400, [
+                "success" => false,
+                "mensaje" => "El estado seleccionado no es válido."
+            ]);
+
+            break;
+
+        case "NO_ACTUALIZADA":
+
+            responder(409, [
+                "success" => false,
+                "mensaje" => "No se pudo actualizar la postulación."
+            ]);
+
+            break;
+
+        default:
+
+            responder(500, [
+                "success" => false,
+                "mensaje" => "Ocurrió un error al registrar la decisión."
+            ]);
+    }
+}
+
 if (!isset($_SESSION["usuario"]["id_usuario"])) {
 
     responder(401, [
@@ -449,6 +648,16 @@ try {
 
         consultarProyecto($idUsuario);
     }
+
+    if ($accion === "listar_postulaciones") {
+
+    consultarPostulaciones($idUsuario);
+}
+
+if ($accion === "obtener_postulacion") {
+
+    consultarPostulacion($idUsuario);
+}
 
     if ($accion !== "obtener_perfil") {
 
@@ -507,6 +716,10 @@ switch ($accion) {
     case "cerrar_proyecto":
         finalizarPublicacion($idUsuario);
         break;
+
+        case "decidir_postulacion":
+    decidirPostulacion($idUsuario);
+    break;
 
     case "actualizar_perfil":
         break;
