@@ -1,6 +1,8 @@
+const ORG_CONTROLADOR = "../../controladores/OrganizacionControlador.php";
 
 // Evita aceptar campos que solamente tengan espacios.
 function orgEstaVacio(texto) {
+    texto = String(texto ?? "");
     let cantidad = 0;
     for (let i = 0; i < texto.length; i++) {
         if (texto.charAt(i) != " " && texto.charAt(i) != "\n" && texto.charAt(i) != "\t" && texto.charAt(i) != "\r") {
@@ -12,6 +14,7 @@ function orgEstaVacio(texto) {
 
 // Validación sencilla del formato: no comprueba que el correo exista.
 function orgCorreoValido(correo) {
+    correo = String(correo ?? "");
     let arrobas = 0;
     let posicionArroba = -1;
     let posicionPunto = -1;
@@ -33,6 +36,7 @@ function orgCorreoValido(correo) {
 
 // Recorre los caracteres y comprueba que todos sean dígitos.
 function orgSoloDigitos(texto) {
+    texto = String(texto ?? "");
     if (orgEstaVacio(texto)) {
         return false;
     }
@@ -47,6 +51,7 @@ function orgSoloDigitos(texto) {
 // Los textos escritos por el usuario deben mostrarse como texto,
 // aunque contengan símbolos de HTML. Se usa el mismo for de clase.
 function orgTextoSeguro(texto) {
+    texto = String(texto ?? "");
     let resultado = "";
     for (let i = 0; i < texto.length; i++) {
         if (texto.charAt(i) == "&") {
@@ -66,71 +71,26 @@ function orgTextoSeguro(texto) {
     return resultado;
 }
 
-function orgPublicarProyecto() {
-    let nombre = document.getElementById("org-nombre-proyecto").value;
-    let area = document.getElementById("org-area").value;
-    let modalidad = document.getElementById("org-modalidad").value;
-    let ubicacion = document.getElementById("org-ubicacion").value;
-    let cupos = document.getElementById("org-cupos").value;
-    let descripcion = document.getElementById("org-descripcion-proyecto").value;
-    let actividades = document.getElementById("org-actividades").value;
-    let requisitos = document.getElementById("org-requisitos").value;
-    document.getElementById("org-resultado-publicacion").innerHTML = "";
+function orgValidarDatosProyecto(datos, mensaje) {
+    const campos = ["nombre", "area", "modalidad", "ubicacion", "cupos",
+        "descripcion", "actividades", "requisitos"];
 
-    if (orgEstaVacio(nombre) || orgEstaVacio(area) || orgEstaVacio(modalidad) || orgEstaVacio(ubicacion) || orgEstaVacio(cupos) || orgEstaVacio(descripcion) || orgEstaVacio(actividades) || orgEstaVacio(requisitos)) {
-        document.getElementById("org-mensaje-publicar").innerHTML = "Completá todos los campos del proyecto.";
-    } else if (!orgSoloDigitos(cupos) || cupos < 1 || cupos > 10) {
-        document.getElementById("org-mensaje-publicar").innerHTML = "Ingresá una cantidad entera entre 1 y 10 cupos.";
-    } else {
-        document.getElementById("org-mensaje-publicar").innerHTML = "Publicación simulada. Revisá la vista previa; todavía no se guarda en el listado de proyectos.";
-        document.getElementById("org-resultado-publicacion").innerHTML = '<div class="org-mini-publicacion"><p class="etiqueta">VISTA PREVIA DEL PROYECTO</p><h3>' + orgTextoSeguro(nombre) + '</h3><p><strong>Área:</strong> ' + orgTextoSeguro(area) + '</p><p><strong>Modalidad:</strong> ' + orgTextoSeguro(modalidad) + '</p><p><strong>Ubicación:</strong> ' + orgTextoSeguro(ubicacion) + '</p><p><strong>Cupos:</strong> ' + orgTextoSeguro(cupos) + '</p><p><strong>Necesidad:</strong> ' + orgTextoSeguro(descripcion) + '</p><p><strong>Actividades:</strong> ' + orgTextoSeguro(actividades) + '</p><p><strong>Requisitos:</strong> ' + orgTextoSeguro(requisitos) + '</p></div>';
+    for (const campo of campos) {
+        if (orgEstaVacio(datos.get(campo) ?? "")) {
+            mensaje.textContent = "Completá todos los campos del proyecto.";
+            return false;
+        }
     }
+
+    const cupos = datos.get("cupos") ?? "";
+    if (!orgSoloDigitos(cupos) || cupos < 1 || cupos > 10) {
+        mensaje.textContent = "Ingresá una cantidad entera entre 1 y 10 cupos.";
+        return false;
+    }
+    return true;
 }
 
-// Todos los datos que se usan en esta tabla son ejemplos fijos.
-function orgFilaPostulacion(nombre, carrera, proyecto, codigo) {
-    return '<tr><th scope="row"><strong>' + nombre + '</strong><span class="org-secundario">' + carrera + '</span></th><td>' + proyecto + '</td><td><span class="org-estado">Pendiente</span></td><td><a class="org-enlace-tabla" href="organizacion-revision.php#postulante-' + codigo + '">Revisar postulación →</a></td></tr>';
-}
-
-function orgFiltrarPostulaciones() {
-    let filtro = document.getElementById("org-filtro-proyecto").value;
-    let filas = "";
-    let cantidad = 0;
-    if (filtro == "todos" || filtro == "inventario") {
-        filas += orgFilaPostulacion("Lucía Mora", "Ingeniería en Sistemas", "Sistema de inventario solidario", "lucia");
-        filas += orgFilaPostulacion("Daniel Solís", "Ingeniería Informática", "Sistema de inventario solidario", "daniel");
-        cantidad += 2;
-    }
-    if (filtro == "todos" || filtro == "web") {
-        filas += orgFilaPostulacion("Andrea Rojas", "Ingeniería en Sistemas", "Sitio web para nuestra comunidad", "andrea");
-        cantidad++;
-    }
-    if (cantidad == 0) {
-        filas = '<tr><td colspan="4"><div class="org-vacio">Este proyecto todavía no tiene postulaciones.</div></td></tr>';
-    }
-    document.getElementById("org-lista-postulaciones").innerHTML = filas;
-    if (cantidad == 1) {
-        document.getElementById("org-cantidad-postulaciones").innerHTML = "1 postulación para revisar.";
-    } else {
-        document.getElementById("org-cantidad-postulaciones").innerHTML = cantidad + " postulaciones para revisar.";
-    }
-}
-
-function orgRegistrarDecision(codigo) {
-    let decision = document.getElementById("org-decision-" + codigo).value;
-    if (decision == "seleccionar") {
-        document.getElementById("org-estado-" + codigo).innerHTML = '<span class="org-estado-aprobado">Seleccionado · falta aprobación universitaria</span>';
-        document.getElementById("org-mensaje-" + codigo).innerHTML = "Selección simulada registrada en esta pantalla. El estudiante debe solicitar la aprobación a su universidad; el proyecto aún no está asignado.";
-    } else if (decision == "no-seleccionar") {
-        document.getElementById("org-estado-" + codigo).innerHTML = '<span class="org-estado-cerrado">No seleccionado</span>';
-        document.getElementById("org-mensaje-" + codigo).innerHTML = "Decisión simulada registrada en esta pantalla. No se ha enviado ninguna notificación.";
-    } else if (decision == "pendiente") {
-        document.getElementById("org-estado-" + codigo).innerHTML = "Pendiente de revisión";
-        document.getElementById("org-mensaje-" + codigo).innerHTML = "La postulación se mantiene pendiente de revisión en esta pantalla.";
-    } else {
-        document.getElementById("org-mensaje-" + codigo).innerHTML = "Seleccioná una decisión antes de registrarla.";
-    }
-}
+// 2. GESTIÓN DEL PERFIL
 
 function orgMostrarPerfil(organizacion) {
 
@@ -178,7 +138,7 @@ async function orgCargarPerfil() {
     try {
 
         const respuesta = await fetch(
-            "../../controladores/OrganizacionControlador.php",
+            ORG_CONTROLADOR,
             {
                 method: "GET"
             }
@@ -219,6 +179,10 @@ async function orgGuardarPerfil(evento) {
     const mensaje = document.getElementById("org-mensaje-perfil");
     const boton = document.getElementById("org-boton-perfil");
 
+    if (boton.disabled) {
+        return;
+    }
+
     const datos = new FormData(formulario);
 
     const campos = [
@@ -236,7 +200,7 @@ async function orgGuardarPerfil(evento) {
     // Validar campos vacíos
     for (const campo of campos) {
 
-        if (orgEstaVacio(datos.get(campo))) {
+        if (orgEstaVacio(datos.get(campo) ?? "")) {
 
             mensaje.textContent =
                 "Completá todos los campos del perfil.";
@@ -271,7 +235,7 @@ async function orgGuardarPerfil(evento) {
     try {
 
         const respuesta = await fetch(
-            "../../controladores/OrganizacionControlador.php",
+            ORG_CONTROLADOR,
             {
                 method: "POST",
                 body: datos
@@ -314,10 +278,590 @@ async function orgGuardarPerfil(evento) {
     }
 }
 
-if (document.getElementById("org-boton-publicar") != null) {
-    document.getElementById("org-boton-publicar").addEventListener("click", function() {
-        orgPublicarProyecto();
+// 3. GESTIÓN DE PROYECTOS
+
+async function orgPublicarProyecto(evento) {
+
+    evento.preventDefault();
+
+    const formulario = document.getElementById("org-form-publicar");
+    const mensaje = document.getElementById("org-mensaje-publicar");
+    const boton = document.getElementById("org-boton-publicar");
+    const resultadoPublicacion = document.getElementById("org-resultado-publicacion");
+
+    if (boton.disabled) {
+        return;
+    }
+
+    const datos = new FormData(formulario);
+
+    mensaje.textContent = "";
+    resultadoPublicacion.innerHTML = "";
+
+    if (!orgValidarDatosProyecto(datos, mensaje)) {
+        return;
+    }
+
+    boton.disabled = true;
+    boton.textContent = "Publicando...";
+
+    try {
+
+        const respuesta = await fetch(
+            ORG_CONTROLADOR,
+            {
+                method: "POST",
+                body: datos
+            }
+        );
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.success) {
+
+            mensaje.textContent = resultado.mensaje
+                || "No se pudo publicar el proyecto.";
+
+            return;
+        }
+
+        mensaje.textContent = resultado.mensaje;
+
+        resultadoPublicacion.innerHTML = `
+            <div class="org-mini-publicacion">
+
+                <p class="etiqueta">PROYECTO PUBLICADO</p>
+
+                <h3>${orgTextoSeguro(datos.get("nombre"))}</h3>
+
+                <p><strong>Área:</strong>
+                    ${orgTextoSeguro(datos.get("area"))}
+                </p>
+
+                <p><strong>Modalidad:</strong>
+                    ${orgTextoSeguro(datos.get("modalidad"))}
+                </p>
+
+                <p><strong>Ubicación:</strong>
+                    ${orgTextoSeguro(datos.get("ubicacion"))}
+                </p>
+
+                <p><strong>Cupos:</strong>
+                    ${orgTextoSeguro(datos.get("cupos"))}
+                </p>
+
+                <p><strong>Necesidad:</strong>
+                    ${orgTextoSeguro(datos.get("descripcion"))}
+                </p>
+
+                <p><strong>Actividades:</strong>
+                    ${orgTextoSeguro(datos.get("actividades"))}
+                </p>
+
+                <p><strong>Requisitos:</strong>
+                    ${orgTextoSeguro(datos.get("requisitos"))}
+                </p>
+
+            </div>
+        `;
+
+        formulario.reset();
+
+    } catch (error) {
+
+        console.error(error);
+
+        mensaje.textContent =
+            "No se pudo confirmar la publicación. Verificá si el proyecto se guardó antes de volver a intentarlo.";
+
+    } finally {
+
+        boton.disabled = false;
+        boton.textContent = "Publicar proyecto";
+    }
+}
+
+function orgMostrarProyectos(proyectos) {
+
+    const contenedor = document.getElementById("org-lista-proyectos");
+
+    contenedor.innerHTML = "";
+
+    if (proyectos.length === 0) {
+
+        contenedor.innerHTML = "<p>Todavía no tenés proyectos publicados.</p>";
+
+        return;
+    }
+
+    const tarjetas = proyectos.map(function(proyecto) {
+
+        const seguro = valor => orgTextoSeguro(String(valor ?? ""));
+
+        const id = Number(proyecto.id_proyecto);
+
+        const cuposTotales = Number(proyecto.cupos);
+
+        const cuposOcupados = Number(proyecto.cupos_ocupados);
+
+        const cuposDisponibles = Math.max(0, cuposTotales - cuposOcupados);
+
+        const publicado = proyecto.estado === "PUBLICADO";
+
+        return `
+
+            <article class="org-proyecto" id="proyecto-${id}">
+
+                <div class="org-proyecto-superior">
+
+                    <p class="org-codigo">PROYECTO ${id}</p>
+
+                    <span class="org-estado">
+                        ${seguro(proyecto.estado)}
+                    </span>
+
+                </div>
+
+                <h2>${seguro(proyecto.titulo)}</h2>
+
+                <p class="org-descripcion">
+                    ${seguro(proyecto.descripcion_necesidad)}
+                </p>
+
+                <div class="org-datos-proyecto">
+
+                    <span>${seguro(proyecto.area)}</span>
+
+                    <span>${seguro(proyecto.modalidad)}</span>
+
+                    <span>${seguro(proyecto.ubicacion)}</span>
+
+                </div>
+
+                <div class="row">
+
+                    <div class="col-sm-7">
+
+                        <h3>Actividades propuestas</h3>
+
+                        <p>${seguro(proyecto.actividades_propuestas)}</p>
+
+                    </div>
+
+                    <div class="col-sm-5">
+
+                        <h3>Requisitos</h3>
+
+                        <p>${seguro(proyecto.requisitos)}</p>
+
+                    </div>
+
+                </div>
+
+                <div class="org-datos-proyecto">
+
+                    <span>Cupos totales: ${cuposTotales}</span>
+
+                    <span>Ocupados: ${cuposOcupados}</span>
+
+                    <span>Disponibles: ${cuposDisponibles}</span>
+
+                    <span>Postulaciones: ${seguro(proyecto.total_postulaciones)}</span>
+
+                </div>
+
+                <div class="org-proyecto-pie">
+
+                    <div class="org-acciones">
+
+                        ${publicado ? `
+
+                            <button class="btn btn-primary"
+                                    type="button"
+                                    onclick="orgAbrirEdicion(${id})">
+                                Editar proyecto
+                            </button>
+
+                            <button class="btn btn-outline-danger"
+                                    type="button"
+                                    onclick="orgCerrarProyecto(${id}, this)">
+                                Cerrar proyecto
+                            </button>
+
+                        ` : ""}
+
+                        <a class="btn btn-light"
+                           href="organizacion-postulaciones.php">
+                            Consultar postulaciones
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </article>
+        `;
     });
+
+    contenedor.innerHTML = tarjetas.join("");
+}
+
+async function orgCargarProyectos() {
+
+    const contenedor = document.getElementById("org-lista-proyectos");
+
+    try {
+
+        const respuesta = await fetch(
+            ORG_CONTROLADOR + "?accion=listar_proyectos"
+        );
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.success) {
+
+            contenedor.textContent =
+                resultado.mensaje || "No se pudieron consultar los proyectos.";
+
+            return false;
+        }
+
+        orgMostrarProyectos(resultado.proyectos);
+
+        return true;
+
+    } catch (error) {
+
+        console.error(error);
+
+        contenedor.textContent =
+            "No se pudo comunicar con el servidor.";
+
+        return false;
+    }
+}
+
+async function orgAbrirEdicion(idProyecto) {
+
+    const formulario = document.getElementById("org-form-editar");
+
+    const seccion = document.getElementById("org-seccion-editar");
+
+    const mensaje = document.getElementById("org-mensaje-proyectos");
+
+    const boton = document.getElementById("org-boton-editar");
+
+    if (boton.disabled) {
+
+        return;
+    }
+
+    mensaje.textContent = "";
+
+    seccion.hidden = true;
+
+    boton.disabled = true;
+
+    try {
+
+        const respuesta = await fetch(
+            ORG_CONTROLADOR + "?accion=obtener_proyecto&id_proyecto="
+            + encodeURIComponent(idProyecto)
+        );
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.success) {
+
+            mensaje.textContent = resultado.mensaje ||
+                "No se pudo consultar el proyecto.";
+
+            return;
+        }
+
+        const proyecto = resultado.proyecto;
+
+        if (proyecto.estado !== "PUBLICADO") {
+
+            mensaje.textContent = "Este proyecto no se puede editar.";
+
+            return;
+        }
+
+        const campos = {
+
+            id_proyecto: proyecto.id_proyecto,
+
+            nombre: proyecto.titulo,
+
+            area: proyecto.area,
+
+            modalidad: proyecto.modalidad,
+
+            ubicacion: proyecto.ubicacion,
+
+            cupos: proyecto.cupos,
+
+            descripcion: proyecto.descripcion_necesidad,
+
+            actividades: proyecto.actividades_propuestas,
+
+            requisitos: proyecto.requisitos
+        };
+
+        for (const campo in campos) {
+
+            formulario.elements[campo].value = campos[campo] ?? "";
+        }
+
+        document.getElementById("org-mensaje-editar").textContent = "";
+
+        seccion.hidden = false;
+
+        seccion.scrollIntoView({
+            behavior: "smooth"
+        });
+
+    } catch (error) {
+
+        console.error(error);
+
+        mensaje.textContent =
+            "No se pudo comunicar con el servidor.";
+
+    } finally {
+
+        boton.disabled = false;
+    }
+}
+
+async function orgGuardarProyecto(evento) {
+
+    evento.preventDefault();
+
+    const formulario = document.getElementById("org-form-editar");
+
+    const mensaje = document.getElementById("org-mensaje-editar");
+
+    const mensajeGeneral = document.getElementById("org-mensaje-proyectos");
+
+    const boton = document.getElementById("org-boton-editar");
+
+    if (boton.disabled) {
+
+        return;
+    }
+
+    const datos = new FormData(formulario);
+
+    mensaje.textContent = "";
+
+    if (!orgValidarDatosProyecto(datos, mensaje)) {
+        return;
+    }
+
+    boton.disabled = true;
+
+    boton.textContent = "Guardando...";
+
+    try {
+
+        const respuesta = await fetch(
+            ORG_CONTROLADOR,
+            {
+                method: "POST",
+                body: datos
+            }
+        );
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.success) {
+
+            mensaje.textContent = resultado.mensaje ||
+                "No se pudo actualizar el proyecto.";
+
+            return;
+        }
+
+        orgCancelarEdicion();
+
+        const actualizado = await orgCargarProyectos();
+
+        mensajeGeneral.textContent = actualizado
+            ? resultado.mensaje
+            : "Proyecto guardado, pero no se pudo actualizar el listado.";
+
+    } catch (error) {
+
+        console.error(error);
+
+        mensaje.textContent =
+            "No se pudo confirmar la actualización del proyecto.";
+
+    } finally {
+
+        boton.disabled = false;
+
+        boton.textContent = "Guardar cambios";
+    }
+}
+
+function orgCancelarEdicion() {
+
+    const formulario = document.getElementById("org-form-editar");
+
+    const seccion = document.getElementById("org-seccion-editar");
+
+    formulario.reset();
+
+    formulario.elements["id_proyecto"].value = "";
+
+    document.getElementById("org-mensaje-editar").textContent = "";
+
+    seccion.hidden = true;
+}
+
+async function orgCerrarProyecto(idProyecto, boton) {
+
+    const mensaje = document.getElementById("org-mensaje-proyectos");
+
+    const formulario = document.getElementById("org-form-editar");
+
+    if (boton.disabled) {
+
+        return;
+    }
+
+    const confirmado = confirm(
+        "¿Estás seguro de que deseás cerrar este proyecto? " +
+        "Dejará de recibir nuevas postulaciones."
+    );
+
+    if (!confirmado) {
+
+        return;
+    }
+
+    const datos = new FormData();
+
+    datos.append("accion", "cerrar_proyecto");
+
+    datos.append("id_proyecto", idProyecto);
+
+    datos.append(
+        "csrf_token",
+        formulario.elements["csrf_token"].value
+    );
+
+    boton.disabled = true;
+
+    boton.textContent = "Cerrando...";
+
+    mensaje.textContent = "";
+
+    try {
+
+        const respuesta = await fetch(
+            ORG_CONTROLADOR,
+            {
+                method: "POST",
+                body: datos
+            }
+        );
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.success) {
+
+            mensaje.textContent = resultado.mensaje ||
+                "No se pudo cerrar el proyecto.";
+
+            return;
+        }
+
+        if (
+            Number(formulario.elements["id_proyecto"].value)
+            === idProyecto
+        ) {
+
+            orgCancelarEdicion();
+        }
+
+        const actualizado = await orgCargarProyectos();
+
+        mensaje.textContent = actualizado
+            ? resultado.mensaje
+            : "Proyecto cerrado, pero no se pudo actualizar el listado.";
+
+    } catch (error) {
+
+        console.error(error);
+
+        mensaje.textContent =
+            "No se pudo confirmar el cierre del proyecto.";
+
+    } finally {
+
+        boton.disabled = false;
+
+        boton.textContent = "Cerrar proyecto";
+    }
+}
+
+// 4. POSTULACIONES (DEMOSTRACIÓN PENDIENTE DE INTEGRACIÓN)
+
+// Todos los datos que se usan en esta tabla son ejemplos fijos.
+function orgFilaPostulacion(nombre, carrera, proyecto, codigo) {
+    return '<tr><th scope="row"><strong>' + nombre + '</strong><span class="org-secundario">' + carrera + '</span></th><td>' + proyecto + '</td><td><span class="org-estado">Pendiente</span></td><td><a class="org-enlace-tabla" href="organizacion-revision.php#postulante-' + codigo + '">Revisar postulación →</a></td></tr>';
+}
+
+function orgFiltrarPostulaciones() {
+    let filtro = document.getElementById("org-filtro-proyecto").value;
+    let filas = "";
+    let cantidad = 0;
+    if (filtro == "todos" || filtro == "inventario") {
+        filas += orgFilaPostulacion("Lucía Mora", "Ingeniería en Sistemas", "Sistema de inventario solidario", "lucia");
+        filas += orgFilaPostulacion("Daniel Solís", "Ingeniería Informática", "Sistema de inventario solidario", "daniel");
+        cantidad += 2;
+    }
+    if (filtro == "todos" || filtro == "web") {
+        filas += orgFilaPostulacion("Andrea Rojas", "Ingeniería en Sistemas", "Sitio web para nuestra comunidad", "andrea");
+        cantidad++;
+    }
+    if (cantidad == 0) {
+        filas = '<tr><td colspan="4"><div class="org-vacio">Este proyecto todavía no tiene postulaciones.</div></td></tr>';
+    }
+    document.getElementById("org-lista-postulaciones").innerHTML = filas;
+    if (cantidad == 1) {
+        document.getElementById("org-cantidad-postulaciones").innerHTML = "1 postulación para revisar.";
+    } else {
+        document.getElementById("org-cantidad-postulaciones").innerHTML = cantidad + " postulaciones para revisar.";
+    }
+}
+
+function orgRegistrarDecision(codigo) {
+    let decision = document.getElementById("org-decision-" + codigo).value;
+    if (decision == "seleccionar") {
+        document.getElementById("org-estado-" + codigo).innerHTML = '<span class="org-estado-aprobado">Seleccionado · falta aprobación universitaria</span>';
+        document.getElementById("org-mensaje-" + codigo).innerHTML = "Selección simulada registrada en esta pantalla. El estudiante debe solicitar la aprobación a su universidad; el proyecto aún no está asignado.";
+    } else if (decision == "no-seleccionar") {
+        document.getElementById("org-estado-" + codigo).innerHTML = '<span class="org-estado-cerrado">No seleccionado</span>';
+        document.getElementById("org-mensaje-" + codigo).innerHTML = "Decisión simulada registrada en esta pantalla. No se ha enviado ninguna notificación.";
+    } else if (decision == "pendiente") {
+        document.getElementById("org-estado-" + codigo).innerHTML = "Pendiente de revisión";
+        document.getElementById("org-mensaje-" + codigo).innerHTML = "La postulación se mantiene pendiente de revisión en esta pantalla.";
+    } else {
+        document.getElementById("org-mensaje-" + codigo).innerHTML = "Seleccioná una decisión antes de registrarla.";
+    }
+}
+
+// 5. INICIALIZACIÓN Y EVENTOS
+
+if (document.getElementById("org-form-publicar") != null) {
+
+    document.getElementById("org-form-publicar")
+        .addEventListener("submit", orgPublicarProyecto);
 }
 if (document.getElementById("org-filtro-proyecto") != null) {
     document.getElementById("org-filtro-proyecto").addEventListener("change", function() {
@@ -341,4 +885,18 @@ if (document.getElementById("org-form-perfil") != null) {
         .addEventListener("submit", orgGuardarPerfil);
 
     orgCargarPerfil();
+}
+
+if (document.getElementById("org-lista-proyectos") != null) {
+    document.getElementById("org-form-editar")
+        .addEventListener("submit", orgGuardarProyecto);
+
+    document.getElementById("org-cancelar-edicion")
+        .addEventListener("click", function() {
+            if (!document.getElementById("org-boton-editar").disabled) {
+                orgCancelarEdicion();
+            }
+        });
+
+    orgCargarProyectos();
 }

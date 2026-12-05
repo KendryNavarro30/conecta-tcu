@@ -40,29 +40,152 @@ $usuarioActual = exigirPerfil("ORGANIZACION");
             <div><p class="etiqueta">NECESIDADES QUE YA COMPARTISTE</p><h1>Mis proyectos publicados</h1><p class="org-descripcion">Consultá las publicaciones de tu organización y continuá con la revisión de estudiantes.</p></div>
             <a class="btn btn-primary" href="organizacion-publicar.php">Nuevo proyecto +</a>
         </div>
-        <article class="org-proyecto" id="proyecto-01">
-            <div class="org-proyecto-superior"><p class="org-codigo">PROYECTO 01</p><span class="org-estado">En selección</span></div>
-            <h2>Sistema de inventario solidario</h2><p class="org-descripcion">Organizar las entradas y salidas de materiales donados mediante un sistema sencillo de inventario.</p>
-            <div class="org-datos-proyecto"><span>Bases de datos</span><span>Mixta</span><span>2 cupos</span><span>San José, Costa Rica</span></div>
-            <div class="row"><div class="col-sm-7"><h3>Actividades propuestas</h3><p>Análisis de necesidades, diseño de la base de datos y registro de productos.</p></div><div class="col-sm-5"><h3>Requisitos</h3><p>Conocimientos básicos de bases de datos y desarrollo web.</p></div></div>
-            <div class="org-proyecto-pie"><p>Fundación Puentes</p><a class="btn btn-light" href="organizacion-revision.php#postulante-lucia">Revisar estudiantes →</a></div>
-        </article>
-        <article class="org-proyecto" id="proyecto-02">
-            <div class="org-proyecto-superior"><p class="org-codigo">PROYECTO 02</p><span class="org-estado">Recibiendo postulaciones</span></div>
-            <h2>Sitio web para nuestra comunidad</h2><p class="org-descripcion">Presentar los servicios, actividades y medios de contacto de la fundación en un sitio accesible.</p>
-            <div class="org-datos-proyecto"><span>Desarrollo web</span><span>Virtual</span><span>1 cupo</span><span>San José, Costa Rica</span></div>
-            <div class="row"><div class="col-sm-7"><h3>Actividades propuestas</h3><p>Organización de contenidos, diseño de pantallas y desarrollo de un sitio informativo.</p></div><div class="col-sm-5"><h3>Requisitos</h3><p>Manejo básico de HTML, CSS y JavaScript.</p></div></div>
-            <div class="org-proyecto-pie"><p>Fundación Puentes</p><a class="btn btn-light" href="organizacion-revision.php#postulante-andrea">Revisar estudiante →</a></div>
-        </article>
-        <article class="org-proyecto" id="proyecto-03">
-            <div class="org-proyecto-superior"><p class="org-codigo">PROYECTO 03</p><span class="org-estado">Recibiendo postulaciones</span></div>
-            <h2>Talleres de alfabetización digital</h2><p class="org-descripcion">Acompañar a personas de la comunidad en el uso de herramientas digitales de uso cotidiano.</p>
-            <div class="org-datos-proyecto"><span>Capacitación digital</span><span>Presencial</span><span>2 cupos</span><span>San José, Costa Rica</span></div>
-            <div class="row"><div class="col-sm-7"><h3>Actividades propuestas</h3><p>Preparación de materiales, sesiones prácticas y guía para utilizar correo y documentos.</p></div><div class="col-sm-5"><h3>Requisitos</h3><p>Facilidad para explicar herramientas y disposición para trabajar con la comunidad.</p></div></div>
-            <div class="org-proyecto-pie"><p>Fundación Puentes</p><a class="btn btn-light" href="organizacion-postulaciones.php">Consultar postulaciones →</a></div>
-        </article>
+        <p class="org-mensaje" id="org-mensaje-proyectos"
+   role="status" aria-live="polite"></p>
+
+<div id="org-lista-proyectos">
+    <p>Cargando proyectos...</p>
+</div>
+<section class="card org-tarjeta mt-4 mb-4"
+         id="org-seccion-editar" hidden>
+
+    <div class="card-body">
+
+        <h2>Editar proyecto</h2>
+
+        <form id="org-form-editar">
+
+            <input type="hidden" name="csrf_token"
+                   value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8") ?>">
+
+            <input type="hidden" name="accion"
+                   value="actualizar_proyecto">
+
+            <input type="hidden" name="id_proyecto">
+
+            <div class="org-campo">
+                <label class="form-label" for="org-editar-nombre">
+                    Nombre del proyecto
+                </label>
+
+                <input class="form-control" id="org-editar-nombre"
+                       name="nombre" type="text" maxlength="80" required>
+            </div>
+
+            <div class="row">
+
+                <div class="col-sm-6 org-campo">
+                    <label class="form-label" for="org-editar-area">
+                        Área de trabajo
+                    </label>
+
+                    <select class="form-select" id="org-editar-area"
+                            name="area" required>
+
+                        <option value="">Seleccioná un área</option>
+                        <option value="Desarrollo web">Desarrollo web</option>
+                        <option value="Bases de datos">Bases de datos</option>
+                        <option value="Soporte tecnológico">Soporte tecnológico</option>
+                        <option value="Capacitación digital">Capacitación digital</option>
+
+                    </select>
+                </div>
+
+                <div class="col-sm-6 org-campo">
+                    <label class="form-label" for="org-editar-modalidad">
+                        Modalidad
+                    </label>
+
+                    <select class="form-select" id="org-editar-modalidad"
+                            name="modalidad" required>
+
+                        <option value="">Seleccioná una modalidad</option>
+                        <option value="Presencial">Presencial</option>
+                        <option value="Virtual">Virtual</option>
+                        <option value="Mixta">Mixta</option>
+
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="row">
+
+                <div class="col-sm-8 org-campo">
+                    <label class="form-label" for="org-editar-ubicacion">
+                        Ubicación
+                    </label>
+
+                    <input class="form-control" id="org-editar-ubicacion"
+                           name="ubicacion" type="text" maxlength="120" required>
+                </div>
+
+                <div class="col-sm-4 org-campo">
+                    <label class="form-label" for="org-editar-cupos">
+                        Cupos disponibles
+                    </label>
+
+                    <input class="form-control" id="org-editar-cupos"
+                           name="cupos" type="number"
+                           min="1" max="10" step="1" required>
+                </div>
+
+            </div>
+
+            <div class="org-campo">
+                <label class="form-label" for="org-editar-descripcion">
+                    Necesidad que se desea resolver
+                </label>
+
+                <textarea class="form-control" id="org-editar-descripcion"
+                          name="descripcion" rows="3"
+                          maxlength="800" required></textarea>
+            </div>
+
+            <div class="org-campo">
+                <label class="form-label" for="org-editar-actividades">
+                    Actividades propuestas
+                </label>
+
+                <textarea class="form-control" id="org-editar-actividades"
+                          name="actividades" rows="3"
+                          maxlength="800" required></textarea>
+            </div>
+
+            <div class="org-campo">
+                <label class="form-label" for="org-editar-requisitos">
+                    Requisitos para participar
+                </label>
+
+                <textarea class="form-control" id="org-editar-requisitos"
+                          name="requisitos" rows="3"
+                          maxlength="600" required></textarea>
+            </div>
+
+            <p class="org-mensaje" id="org-mensaje-editar"
+               role="status" aria-live="polite"></p>
+
+            <div class="org-acciones">
+
+                <button class="btn btn-primary" type="submit"
+                        id="org-boton-editar">
+                    Guardar cambios
+                </button>
+
+                <button class="btn btn-light" type="button"
+                        id="org-cancelar-edicion">
+                    Cancelar
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
         <p class="org-aclaracion">Estos estados corresponden a la publicación. La selección de estudiantes requiere después la aprobación de su universidad.</p>
-        <p class="org-demo">Vista de demostración · Datos ficticios. Los cambios se reinician al recargar o cambiar de página.</p>
+        
     </main>
     <footer class="pie">
         <div class="container pie-interior">
@@ -70,6 +193,6 @@ $usuarioActual = exigirPerfil("ORGANIZACION");
             <p>Proyecto académico · Grupo 4 · SC-502 · 2026</p>
         </div>
     </footer>
-    <script src="../../js/organizacion.js"></script>
+    <script src="../../js/organizacion.js?v=4"></script>
 </body>
 </html>
