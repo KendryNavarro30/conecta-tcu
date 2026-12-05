@@ -534,7 +534,6 @@ function actualizarEstadoPostulacion(
         }
 
         // Comprobar los cupos antes de aceptar
-        // Comprobar los cupos antes de aceptar
 if ($estado === "ACEPTADA") {
 
     $consulta = "SELECT id_postulacion
