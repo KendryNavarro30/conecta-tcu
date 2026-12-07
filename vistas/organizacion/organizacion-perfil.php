@@ -1,67 +1,158 @@
 <?php
-
 require_once __DIR__ . "/../../config/sesion.php";
+require_once __DIR__ . "/../../modelos/OrganizacionModelo.php";
 
 $usuarioActual = exigirPerfil("ORGANIZACION");
 
+try {
+    $organizacion = obtenerOrganizacion($usuarioActual["id_usuario"]);
+
+    if (!$organizacion) {
+        http_response_code(404);
+        exit("No se encontró la organización.");
+    }
+
+    $proyectos = listarProyectos($organizacion["id_organizacion"]);
+    $postulaciones = listarPostulaciones($organizacion["id_organizacion"]);
+} catch (mysqli_sql_exception $error) {
+    error_log($error->getMessage());
+    http_response_code(503);
+    exit("No se pudo cargar el panel. Inténtalo nuevamente.");
+}
+
+$totalPublicados = 0;
+$totalPendientes = 0;
+$estudiantesSeleccionados = [];
+
+foreach ($proyectos as $proyecto) {
+    if ($proyecto["estado"] === "PUBLICADO") {
+        $totalPublicados++;
+    }
+}
+
+foreach ($postulaciones as $postulacion) {
+    if ($postulacion["estado"] === "PENDIENTE") {
+        $totalPendientes++;
+    }
+
+    if ($postulacion["estado"] === "ACEPTADA") {
+        $estudiantesSeleccionados[$postulacion["id_estudiante"]] = true;
+    }
+}
+
+$totalSeleccionados = count($estudiantesSeleccionados);
+
+// Mostrar primero las postulaciones más recientes.
+usort($postulaciones, function ($primera, $segunda) {
+    $orden = strcmp($segunda["fecha_postulacion"], $primera["fecha_postulacion"]);
+    if ($orden === 0) {
+        return (int) $segunda["id_postulacion"] - (int) $primera["id_postulacion"];
+    }
+    return $orden;
+});
+$recientes = array_slice($postulaciones, 0, 3);
+
+function textoPanel($valor) {
+    return htmlspecialchars((string) ($valor ?? ""), ENT_QUOTES, "UTF-8");
+}
+
+
+$estadosPanel = [
+    "PENDIENTE" => "Pendiente de revisión",
+    "ACEPTADA" => "Aceptada",
+    "RECHAZADA" => "Rechazada",
+    "RETIRADA" => "Retirada"
+];
+require_once __DIR__ . "/partes/datos-organizacion.php";
 ?>
+
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Conecta TCU | Perfil de la organización</title>
+    <title>Conecta TCU | Panel de la organización</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../../css/estilos.css">
     <link rel="stylesheet" href="../../css/organizacion.css">
 </head>
+
 <body class="org-pagina">
-    <header class="encabezado">
-        <div class="container barra">
-            <a class="marca" href="../../index.html">Conecta <strong>TCU</strong></a>
-            <p class="org-rol">ESPACIO DE ORGANIZACIÓN</p>
-            <div class="org-cuenta">
-                <a class="org-avatar" href="organizacion-perfil.php" aria-label="Ver perfil de Fundación Puentes">FP</a>
-                <div><a href="organizacion-perfil.php">Fundación Puentes</a><span>Organización de ejemplo</span></div>
-            </div>
-        </div>
-    </header>
-    <nav class="org-navegacion" aria-label="Opciones de la organización">
-        <div class="container org-enlaces">
-                <a href="organizacion-panel.php">Resumen</a>
-                <a href="organizacion-publicar.php">Publicar proyecto</a>
-                <a href="organizacion-proyectos.php">Mis proyectos</a>
-                <a href="organizacion-postulaciones.php">Postulaciones</a>
-                <a href="organizacion-perfil.php" class="org-activo" aria-current="page">Mi organización</a>
-        </div>
-    </nav>
+    <?php require __DIR__ . "/partes/menu-organizacion.php"; ?>
     <main class="container org-contenido" id="contenido">
-        <div class="org-titulo-pagina">
-            <div><p class="etiqueta">TU ORGANIZACIÓN EN CONECTA TCU</p><h1>Perfil de la organización</h1><p class="org-descripcion">Mantené clara la información que permite a los estudiantes conocer su propósito.</p></div>
-            
-        </div>
+        <section class="org-bienvenida" aria-labelledby="org-bienvenida-titulo">
+            <div>
+                <p class="etiqueta">CONECTAMOS CONOCIMIENTO CON PROPÓSITO</p>
+                <h1 id="org-bienvenida-titulo">Una idea puede abrir<br>nuevas oportunidades.</h1>
+                <p>Bienvenida, <?= textoPanel($organizacion["nombre"]) ?>. Publicá una necesidad y encontrá estudiantes que quieran aportar a tu comunidad.</p>
+                <a class="btn btn-primary org-boton-dorado" href="organizacion-publicar.php">Publicar un proyecto <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="org-sello" aria-hidden="true"><span>CONOCIMIENTO</span><strong>+</strong><span>COMUNIDAD</span></div>
+        </section>
+        <section class="row org-estadisticas" aria-label="Resumen de la organización">
+            <div class="col-sm-4">
+                <article class="org-metrica"><span>PROYECTOS PUBLICADOS</span><strong id="org-total-publicados"><?= $totalPublicados ?></strong>
+                    <p>Necesidades que buscan apoyo.</p>
+                </article>
+            </div>
+            <div class="col-sm-4">
+                <article class="org-metrica"><span>POSTULACIONES POR REVISAR</span><strong id="org-total-pendientes"><?= $totalPendientes ?></strong>
+                    <p>Estudiantes que quieren participar.</p>
+                </article>
+            </div>
+            <div class="col-sm-4">
+                <article class="org-metrica"><span>ESTUDIANTES SELECCIONADOS</span><strong id="org-total-seleccionados"><?= $totalSeleccionados ?></strong>
+                    <p>Personas aceptadas en tus proyectos.</p>
+                </article>
+            </div>
+        </section>
         <div class="row">
-            <section class="col-sm-8"><div class="card org-tarjeta"><div class="card-body">
-                <h2>Información de contacto</h2><p class="org-descripcion">Los cambios se muestran en esta página como una demostración.</p>
-                <form id="org-form-perfil">
-                    <div class="org-campo"><label class="form-label" for="org-perfil-nombre">Nombre de la organización</label><input class="form-control" id="org-perfil-nombre" name="nombre" maxlength="100" value="Fundación Puentes" required></div>
-                    <div class="row">
-                        <div class="col-sm-6 org-campo"><label class="form-label" for="org-perfil-tipo">Tipo de organización</label><select class="form-select" id="org-perfil-tipo" name="tipo" required><option value="Fundación">Fundación</option><option value="Asociación">Asociación</option><option value="Institución comunitaria">Institución comunitaria</option></select></div>
-                        <div class="col-sm-6 org-campo"><label class="form-label" for="org-perfil-encargado">Persona encargada</label><input class="form-control" id="org-perfil-encargado" name="encargado" maxlength="100" value="María Vargas" required></div>
-                    </div>
-                    <div class="row">
-                        <div class="col-sm-7 org-campo"><label class="form-label" for="org-perfil-correo">Correo electrónico</label><input class="form-control" id="org-perfil-correo" name="correo" type="email" maxlength="120" value="contacto@example.org" required></div>
-                        <div class="col-sm-5 org-campo"><label class="form-label" for="org-perfil-telefono">Teléfono</label><input class="form-control" id="org-perfil-telefono" name="telefono" type="tel" maxlength="8" value="22223333" required><p class="ayuda">8 dígitos, sin espacios ni guiones.</p></div>
-                    </div>
-                    <div class="org-campo"><label class="form-label" for="org-perfil-direccion">Ubicación</label><input class="form-control" id="org-perfil-direccion" name="direccion" maxlength="160" value="San José, Costa Rica" required></div>
-                    <div class="org-campo"><label class="form-label" for="org-perfil-descripcion">Descripción de la organización</label><textarea class="form-control" id="org-perfil-descripcion" name="descripcion" rows="4" maxlength="800" required>Promovemos oportunidades de aprendizaje y apoyo comunitario mediante proyectos sociales y tecnológicos.</textarea></div>
-                    <p class="org-mensaje" id="org-mensaje-perfil" role="status" aria-live="polite"></p>
-                    <button class="btn btn-primary" id="org-boton-perfil" type="button">Guardar cambios</button>
-                </form>
-            </div></div></section>
-            <aside class="col-sm-4"><section class="org-resumen-perfil" aria-labelledby="org-vista-nombre"><p class="org-avatar org-avatar-grande" aria-hidden="true">O</p><p class="etiqueta">ASÍ SE PRESENTA TU ORGANIZACIÓN</p><h2 id="org-vista-nombre">Fundación Puentes</h2><p class="org-tipo-perfil" id="org-vista-tipo">Fundación</p><p id="org-vista-descripcion">Promovemos oportunidades de aprendizaje y apoyo comunitario mediante proyectos sociales y tecnológicos.</p><div class="org-contacto"><p id="org-vista-encargado">María Vargas</p><p id="org-vista-correo">contacto@example.org</p><p id="org-vista-telefono">22223333</p><p id="org-vista-direccion">San José, Costa Rica</p></div></section></aside>
+            <section class="col-sm-8" aria-labelledby="org-recientes">
+                <div class="org-encabezado-seccion">
+                    <div>
+                        <p class="etiqueta">TU ACTIVIDAD</p>
+                        <h2 id="org-recientes">Postulaciones recientes</h2>
+                    </div><a href="organizacion-postulaciones.php">Ver todas →</a>
+                </div>
+                <?php if (!$recientes): ?>
+                    <p class="org-descripcion">Todavía no hay postulaciones para tus proyectos.</p>
+                <?php endif; ?>
+
+                <?php foreach ($recientes as $postulacion): ?>
+                    <article class="org-lista-persona">
+                        <span class="org-iniciales" aria-hidden="true">
+                            <?= textoPanel(orgInicialesCabecera($postulacion["nombre"] . " " . $postulacion["apellidos"])) ?>
+                        </span>
+                        <div>
+                            <h3><?= textoPanel($postulacion["nombre"] . " " . $postulacion["apellidos"]) ?></h3>
+                            <p><?= textoPanel($postulacion["carrera"] ?: "Carrera sin indicar") ?>
+                                · <?= textoPanel($postulacion["proyecto"]) ?>
+                            </p>
+                            <span class="org-estado">
+                                <?= textoPanel($estadosPanel[$postulacion["estado"]] ?? $postulacion["estado"]) ?>
+                            </span>
+                        </div>
+                        <a class="btn btn-light"
+                           href="organizacion-revision.php?id_postulacion=<?= (int) $postulacion["id_postulacion"] ?>">
+                            <?= $postulacion["estado"] === "PENDIENTE" ? "Revisar" : "Ver detalle" ?>
+                        </a>
+                    </article>
+                <?php endforeach; ?>
+            </section>
+            <aside class="col-sm-4">
+                <div class="org-guia">
+                    <p class="etiqueta">CADA PASO CUENTA</p>
+                    <h2>De la necesidad<br>a la colaboración.</h2>
+                    <ol>
+                        <li><strong>Publicá</strong> una necesidad clara.</li>
+                        <li><strong>Revisá</strong> las postulaciones.</li>
+                        <li><strong>Seleccioná</strong> a los estudiantes.</li>
+                        <li><strong>Esperá</strong> la aprobación universitaria antes de la asignación.</li>
+                    </ol><a href="organizacion-proyectos.php">Consultar mis proyectos →</a>
+                </div>
+            </aside>
         </div>
-        <p class="org-demo">Vista de demostración · Datos ficticios. Los cambios se reinician al recargar o cambiar de página.</p>
     </main>
     <footer class="pie">
         <div class="container pie-interior">
@@ -71,4 +162,5 @@ $usuarioActual = exigirPerfil("ORGANIZACION");
     </footer>
     <script src="../../js/organizacion.js"></script>
 </body>
+
 </html>

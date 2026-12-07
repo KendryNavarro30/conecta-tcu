@@ -4,71 +4,64 @@ require_once __DIR__ . "/../../config/sesion.php";
 
 $usuarioActual = exigirPerfil("ORGANIZACION");
 
+require_once __DIR__ . "/partes/datos-organizacion.php";
 ?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Conecta TCU | Revisión de postulantes</title>
+    <title>Conecta TCU | Publicar proyecto</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../../css/estilos.css">
     <link rel="stylesheet" href="../../css/organizacion.css">
 </head>
 <body class="org-pagina">
-    <header class="encabezado">
-        <div class="container barra">
-            <a class="marca" href="../../index.html">Conecta <strong>TCU</strong></a>
-            <p class="org-rol">ESPACIO DE ORGANIZACIÓN</p>
-            <div class="org-cuenta">
-                <a class="org-avatar" href="organizacion-perfil.php" aria-label="Ver perfil de Fundación Puentes">FP</a>
-                <div><a href="organizacion-perfil.php">Fundación Puentes</a><span>Organización de ejemplo</span></div>
-            </div>
-        </div>
-    </header>
-    <nav class="org-navegacion" aria-label="Opciones de la organización">
-        <div class="container org-enlaces">
-                <a href="organizacion-panel.php">Resumen</a>
-                <a href="organizacion-publicar.php">Publicar proyecto</a>
-                <a href="organizacion-proyectos.php">Mis proyectos</a>
-                <a href="organizacion-postulaciones.php" class="org-activo" aria-current="page">Postulaciones</a>
-                <a href="organizacion-perfil.php">Mi organización</a>
-        </div>
-    </nav>
+    <?php require __DIR__ . "/partes/menu-organizacion.php"; ?>
     <main class="container org-contenido" id="contenido">
         <div class="org-titulo-pagina">
-            <div><p class="etiqueta">UNA DECISIÓN QUE ABRE EL SIGUIENTE PASO</p><h1>Revisar postulaciones</h1><p class="org-descripcion">Consultá los perfiles y registrá una decisión para cada estudiante.</p></div>
-            <a class="btn btn-light" href="organizacion-postulaciones.php">← Volver al listado</a>
+            <div><p class="etiqueta">UNA NECESIDAD, UNA OPORTUNIDAD</p><h1>Publicar un proyecto</h1><p class="org-descripcion">Contanos qué necesita tu organización y cómo pueden aportar los estudiantes.</p></div>
+            
         </div>
-        <div class="org-aviso">Las decisiones de esta vista son temporales. Una selección permite continuar con la solicitud a la universidad; la aprobación universitaria se gestiona en su módulo.</div>
-        <article class="card org-tarjeta org-postulante" id="postulante-lucia">
-            <div class="card-body">
-                <div class="org-encabezado-postulante"><div class="org-identidad"><span class="org-iniciales" aria-hidden="true">LM</span><div><p class="etiqueta">POSTULACIÓN RECIBIDA</p><h2>Lucía Mora</h2><p class="org-descripcion">Ingeniería en Sistemas · Universidad de ejemplo</p></div></div><p id="org-estado-lucia" class="org-estado" role="status">Pendiente de revisión</p></div>
-                <p class="org-proyecto-elegido"><strong>Proyecto:</strong> Sistema de inventario solidario</p>
-                <div class="row"><div class="col-sm-7"><h3>Motivo para participar</h3><p>Quiero aplicar mis conocimientos para que la organización pueda llevar un mejor control de sus donaciones.</p><h3>Conocimientos</h3><p>HTML, CSS y fundamentos de bases de datos.</p></div><div class="col-sm-5"><h3>Disponibilidad</h3><p>Disponibilidad virtual entre semana y presencial los sábados.</p><p class="org-aclaracion">Datos ficticios para presentar el flujo de revisión.</p></div></div>
-                <div class="org-decision"><label class="form-label" for="org-decision-lucia">Decisión de la organización</label><select class="form-select" id="org-decision-lucia"><option value="">Seleccioná una opción</option><option value="seleccionar">Seleccionar estudiante</option><option value="no-seleccionar">No seleccionar</option><option value="pendiente">Mantener pendiente</option></select><button class="btn btn-primary" id="org-guardar-lucia" type="button">Registrar decisión</button></div>
-                <p class="org-mensaje" id="org-mensaje-lucia" role="status" aria-live="polite"></p>
-            </div>
-        </article>
-        <article class="card org-tarjeta org-postulante" id="postulante-daniel">
-            <div class="card-body">
-                <div class="org-encabezado-postulante"><div class="org-identidad"><span class="org-iniciales" aria-hidden="true">DS</span><div><p class="etiqueta">POSTULACIÓN RECIBIDA</p><h2>Daniel Solís</h2><p class="org-descripcion">Ingeniería Informática · Universidad de ejemplo</p></div></div><p id="org-estado-daniel" class="org-estado" role="status">Pendiente de revisión</p></div>
-                <p class="org-proyecto-elegido"><strong>Proyecto:</strong> Sistema de inventario solidario</p>
-                <div class="row"><div class="col-sm-7"><h3>Motivo para participar</h3><p>Me interesa colaborar con una solución que facilite el trabajo diario y el registro de materiales.</p><h3>Conocimientos</h3><p>Modelado de datos y manejo básico de SQL.</p></div><div class="col-sm-5"><h3>Disponibilidad</h3><p>Disponibilidad mixta por las tardes.</p><p class="org-aclaracion">Datos ficticios para presentar el flujo de revisión.</p></div></div>
-                <div class="org-decision"><label class="form-label" for="org-decision-daniel">Decisión de la organización</label><select class="form-select" id="org-decision-daniel"><option value="">Seleccioná una opción</option><option value="seleccionar">Seleccionar estudiante</option><option value="no-seleccionar">No seleccionar</option><option value="pendiente">Mantener pendiente</option></select><button class="btn btn-primary" id="org-guardar-daniel" type="button">Registrar decisión</button></div>
-                <p class="org-mensaje" id="org-mensaje-daniel" role="status" aria-live="polite"></p>
-            </div>
-        </article>
-        <article class="card org-tarjeta org-postulante" id="postulante-andrea">
-            <div class="card-body">
-                <div class="org-encabezado-postulante"><div class="org-identidad"><span class="org-iniciales" aria-hidden="true">AR</span><div><p class="etiqueta">POSTULACIÓN RECIBIDA</p><h2>Andrea Rojas</h2><p class="org-descripcion">Ingeniería en Sistemas · Universidad de ejemplo</p></div></div><p id="org-estado-andrea" class="org-estado" role="status">Pendiente de revisión</p></div>
-                <p class="org-proyecto-elegido"><strong>Proyecto:</strong> Sitio web para nuestra comunidad</p>
-                <div class="row"><div class="col-sm-7"><h3>Motivo para participar</h3><p>Me gustaría ayudar a que más personas conozcan los servicios y las actividades de la fundación.</p><h3>Conocimientos</h3><p>HTML, CSS, JavaScript y organización de contenidos.</p></div><div class="col-sm-5"><h3>Disponibilidad</h3><p>Disponibilidad virtual por las noches.</p><p class="org-aclaracion">Datos ficticios para presentar el flujo de revisión.</p></div></div>
-                <div class="org-decision"><label class="form-label" for="org-decision-andrea">Decisión de la organización</label><select class="form-select" id="org-decision-andrea"><option value="">Seleccioná una opción</option><option value="seleccionar">Seleccionar estudiante</option><option value="no-seleccionar">No seleccionar</option><option value="pendiente">Mantener pendiente</option></select><button class="btn btn-primary" id="org-guardar-andrea" type="button">Registrar decisión</button></div>
-                <p class="org-mensaje" id="org-mensaje-andrea" role="status" aria-live="polite"></p>
-            </div>
-        </article>
-        <p class="org-demo">Vista de demostración · Datos ficticios. Los cambios se reinician al recargar o cambiar de página.</p>
+        <div class="row">
+            <section class="col-sm-8">
+                <div class="card org-tarjeta"><div class="card-body">
+                    <h2>Información del proyecto</h2><p class="org-descripcion">Completá todos los campos con la información del proyecto que deseás publicar.</p>
+            
+                    <form id="org-form-publicar">
+                        <input type="hidden" name="csrf_token"
+                         value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8") ?>">
+
+                        <input type="hidden" name="accion" value="publicar_proyecto">
+
+                        <div class="org-campo"><label class="form-label" for="org-nombre-proyecto">Nombre del proyecto</label><input class="form-control" id="org-nombre-proyecto" name="nombre" maxlength="80" type="text" required></div>
+                        <div class="row">
+                            <div class="col-sm-6 org-campo"><label class="form-label" for="org-area">Área de trabajo</label><select class="form-select" id="org-area" name="area" required><option value="">Seleccioná un área</option><option value="Desarrollo web">Desarrollo web</option><option value="Bases de datos">Bases de datos</option><option value="Soporte tecnológico">Soporte tecnológico</option><option value="Capacitación digital">Capacitación digital</option></select></div>
+                            <div class="col-sm-6 org-campo"><label class="form-label" for="org-modalidad">Modalidad</label><select class="form-select" id="org-modalidad" name="modalidad" required><option value="">Seleccioná una modalidad</option><option value="Presencial">Presencial</option><option value="Virtual">Virtual</option><option value="Mixta">Mixta</option></select></div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-8 org-campo"><label class="form-label" for="org-ubicacion">Ubicación de la organización</label><input class="form-control" id="org-ubicacion" name="ubicacion" maxlength="120" type="text" required></div>
+                            <div class="col-sm-4 org-campo"><label class="form-label" for="org-cupos">Cupos disponibles</label><input class="form-control" id="org-cupos" name="cupos" type="number" min="1" max="10" step="1" required><p class="ayuda">De 1 a 10 estudiantes por proyecto.</p></div>
+                        </div>
+                        <div class="org-campo"><label class="form-label" for="org-descripcion-proyecto">Necesidad que se desea resolver</label><textarea class="form-control" id="org-descripcion-proyecto" name="descripcion" rows="3" maxlength="800" required></textarea></div>
+                        <div class="org-campo"><label class="form-label" for="org-actividades">Actividades propuestas</label><textarea class="form-control" id="org-actividades" name="actividades" rows="3" maxlength="800" required></textarea></div>
+                        <div class="org-campo"><label class="form-label" for="org-requisitos">Requisitos para participar</label><textarea class="form-control" id="org-requisitos" name="requisitos" rows="3" maxlength="600" required></textarea></div>
+                        <p class="org-mensaje" id="org-mensaje-publicar" role="status" aria-live="polite"></p>
+                        <div class="org-acciones">
+    <button class="btn btn-primary" id="org-boton-publicar" type="submit">
+        Publicar proyecto
+    </button>
+
+    <a class="btn btn-light" href="organizacion-proyectos.php">
+        Volver a mis proyectos
+    </a>
+</div>
+                    </form>
+                </div></div>
+            </section>
+            <aside class="col-sm-4"><div class="org-guia"><p class="etiqueta">ANTES DE PUBLICAR</p><h2>Una propuesta clara conecta mejor.</h2><ul><li>Explicá el problema que necesita atención.</li><li>Indicá actividades concretas y alcanzables.</li><li>Definí los conocimientos que requiere el estudiante.</li></ul><p>Seleccionar a un estudiante es el paso previo a la revisión de su universidad.</p></div><div id="org-resultado-publicacion" class="org-resultado" role="status" aria-live="polite"></div></aside>
+        </div>
+        
     </main>
     <footer class="pie">
         <div class="container pie-interior">

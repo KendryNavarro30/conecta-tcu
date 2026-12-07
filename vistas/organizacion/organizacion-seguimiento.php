@@ -4,247 +4,276 @@ require_once __DIR__ . "/../../config/sesion.php";
 
 $usuarioActual = exigirPerfil("ORGANIZACION");
 
+require_once __DIR__ . "/partes/datos-organizacion.php";
 ?>
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Conecta TCU | Seguimiento de proyectos</title>
-
+    <title>Conecta TCU | Revisión de postulantes</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../../css/estilos.css">
     <link rel="stylesheet" href="../../css/organizacion.css">
 </head>
-
 <body class="org-pagina">
+    <?php require __DIR__ . "/partes/menu-organizacion.php"; ?>
+    <main class="container org-contenido" id="contenido">
+        <div class="org-titulo-pagina">
+            <div><p class="etiqueta">UNA DECISIÓN QUE ABRE EL SIGUIENTE PASO</p><h1>Revisar postulación</h1><p class="org-descripcion">Consultá la información del estudiante y registrá una decisión.</p>
+</div>
+            <a class="btn btn-light" href="organizacion-postulaciones.php">← Volver al listado</a>
+        </div>
+       <div class="org-aviso">
 
-    <header class="encabezado">
-        <div class="container barra">
+    La aceptación del estudiante permite continuar
+    con la solicitud de aprobación universitaria.
+    Esta decisión no equivale a una asignación definitiva.
 
-            <a class="marca" href="../../index.html">
-                Conecta <strong>TCU</strong>
-            </a>
+</div>
+<p class="org-mensaje"
+   id="org-mensaje-revision"
+   role="status"
+   aria-live="polite">
 
-            <p class="org-rol">ESPACIO DE ORGANIZACIÓN</p>
+    Cargando información de la postulación...
 
-            <div class="org-cuenta">
-                <a class="org-avatar"
-                   href="organizacion-perfil.php">FP</a>
+</p>
+
+<article class="card org-tarjeta org-postulante"
+         id="org-detalle-postulacion"
+         hidden>
+
+    <div class="card-body">
+
+        <div class="org-encabezado-postulante">
+
+            <div class="org-identidad">
+
+                <span class="org-iniciales"
+                      id="org-postulante-iniciales"
+                      aria-hidden="true">
+                </span>
 
                 <div>
-                    <a href="organizacion-perfil.php">
-                        Fundación Puentes
-                    </a>
-                    <span>Organización de ejemplo</span>
+
+                    <p class="etiqueta">
+                        POSTULACIÓN RECIBIDA
+                    </p>
+
+                    <h2 id="org-postulante-nombre"></h2>
+
+                    <p class="org-descripcion"
+                       id="org-postulante-formacion">
+                    </p>
+
                 </div>
+
+            </div>
+
+            <p class="org-estado"
+               id="org-postulante-estado"
+               role="status">
+            </p>
+
+        </div>
+
+        <p class="org-proyecto-elegido">
+
+            <strong>Proyecto:</strong>
+
+            <span id="org-postulante-proyecto"></span>
+
+        </p>
+
+        <div class="row">
+
+            <div class="col-sm-7">
+
+                <h3>Motivo para participar</h3>
+
+                <p id="org-postulante-motivacion"></p>
+
+                <h3>Conocimientos</h3>
+
+                <p id="org-postulante-habilidades"></p>
+
+                <h3>Correo electrónico</h3>
+
+                <p id="org-postulante-correo"></p>
+
+            </div>
+
+            <div class="col-sm-5">
+
+                <h3>Disponibilidad</h3>
+
+                <p id="org-postulante-disponibilidad"></p>
+
+                <h3>Teléfono</h3>
+
+                <p id="org-postulante-telefono"></p>
+
+                <h3>Fecha de postulación</h3>
+
+                <p id="org-postulante-fecha"></p>
+
             </div>
 
         </div>
-    </header>
 
-    <nav class="org-navegacion">
-        <div class="container org-enlaces">
+        <hr>
 
-            <a href="organizacion-panel.php">Resumen</a>
-            <a href="organizacion-publicar.php">Publicar proyecto</a>
-            <a href="organizacion-proyectos.php">Mis proyectos</a>
-            <a href="organizacion-postulaciones.php">Postulaciones</a>
-            <a href="organizacion-seguimiento.php"
-               class="org-activo">Seguimiento</a>
-            <a href="organizacion-perfil.php">Mi organización</a>
+        <h3>Capacidad del proyecto</h3>
 
-        </div>
-    </nav>
+        <div class="row text-center mb-4">
 
-    <main class="container org-contenido">
-
-        <div class="org-titulo-pagina">
-            <div>
-                <p class="etiqueta">CONTROL DE PARTICIPACIÓN</p>
-
-                <h1>Proyectos asignados</h1>
+            <div class="col-4">
 
                 <p class="org-descripcion">
-                    Consulta los estudiantes seleccionados
-                    y revisa el seguimiento de sus avances.
+                    Cupos totales
                 </p>
+
+                <h2 id="org-cupos-totales">0</h2>
+
             </div>
+
+            <div class="col-4">
+
+                <p class="org-descripcion">
+                    Cupos ocupados
+                </p>
+
+                <h2 id="org-cupos-ocupados">0</h2>
+
+            </div>
+
+            <div class="col-4">
+
+                <p class="org-descripcion">
+                    Cupos disponibles
+                </p>
+
+                <h2 id="org-cupos-disponibles">0</h2>
+
+            </div>
+
         </div>
 
-        <article class="org-proyecto">
+        <hr>
 
-            <div class="org-proyecto-superior">
-                <p class="org-codigo">PROYECTO 01</p>
-                <span class="org-estado">En ejecución</span>
+        <form id="org-form-decision" hidden>
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+
+            <input type="hidden"
+                   name="accion"
+                   value="decidir_postulacion">
+
+            <input type="hidden"
+                   name="id_postulacion"
+                   id="org-id-postulacion">
+
+            <div class="mb-3">
+
+                <label class="form-label"
+                       for="org-decision-estado">
+
+                    Decisión de la organización
+
+                </label>
+
+                <select class="form-select"
+                        id="org-decision-estado"
+                        name="estado"
+                        required>
+
+                    <option value="">
+                        Seleccioná una opción
+                    </option>
+
+                    <option value="ACEPTADA">
+                        Aceptar estudiante
+                    </option>
+
+                    <option value="RECHAZADA">
+                        Rechazar postulación
+                    </option>
+
+                </select>
+
             </div>
 
-            <h2>Desarrollo de sitio web</h2>
+            <div class="mb-3">
 
-            <p class="org-descripcion">
-    Desarrollo de un sitio web para mejorar
-    la comunicación con la comunidad.
-</p>
+                <label class="form-label"
+                       for="org-decision-observacion">
 
-            <h3>Estudiantes seleccionados</h3>
+                    Observaciones
 
-            <div class="table-responsive">
-                <table class="table table-striped">
-                    <thead>
-                        <tr>
-                            <th>Estudiante</th>
-                            <th>Estado</th>
-                            <th>Avances</th>
-                        </tr>
-                    </thead>
+                </label>
 
-                    <tbody>
-                        <tr>
-                            <td>Lucía Rodríguez</td>
-                            <td>En ejecución</td>
-                            <td>Datos de ejemplo</td>
-                        </tr>
-                        <tr>
-                            <td>Carlos Méndez</td>
-                            <td>En ejecución</td>
-                            <td>Datos de ejemplo</td>
-                        </tr>
-                    </tbody>
-                </table>
+                <textarea class="form-control"
+                          id="org-decision-observacion"
+                          name="observacion"
+                          rows="4"
+                          maxlength="500"
+                          placeholder="Escribí una observación sobre la decisión..."></textarea>
+
+                <small class="org-descripcion">
+                    Campo opcional. Máximo 500 caracteres.
+                </small>
+
             </div>
 
-            <h3>Seguimiento de avances</h3>
+            <button class="btn btn-primary"
+                    id="org-boton-decision"
+                    type="submit"
+                    disabled>
+
+                Registrar decisión
+
+            </button>
+
+        </form>
+
+        <section id="org-decision-registrada" hidden>
+
+            <h3>Decisión registrada</h3>
 
             <p>
-    Los estudiantes se encuentran realizando
-    actividades relacionadas con el diseño
-    y desarrollo del sitio web.
-</p>
 
-            <div id="avances-proyecto-1"></div>
+                <strong>Fecha de decisión:</strong>
 
-        </article>
+                <span id="org-fecha-decision"></span>
 
+            </p>
 
-        <article class="org-proyecto">
+            <h3>Observaciones</h3>
 
-            <div class="org-proyecto-superior">
-                <p class="org-codigo">PROYECTO 02</p>
-                <span class="org-estado">En ejecución</span>
-            </div>
+            <p id="org-observacion-registrada"></p>
 
-            <h2>Alfabetización digital</h2>
+        </section>
 
-            <p class="org-descripcion">
-    Apoyo en capacitaciones tecnológicas
-    para personas de la comunidad.
-</p>
+        <p class="org-mensaje"
+           id="org-mensaje-decision"
+           role="status"
+           aria-live="polite">
+        </p>
 
-            <h3>Estudiantes seleccionados</h3>
+    </div>
 
-            <div class="table-responsive">
-                <table class="table table-striped">
-                    <thead>
-                        <tr>
-                            <th>Estudiante</th>
-                            <th>Estado</th>
-                            <th>Avances</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        <tr>
-                            <td>Andrea Vargas</td>
-                            <td>En ejecución</td>
-                            <td>Datos de ejemplo</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <h3>Seguimiento de avances</h3>
-
-            <p>
-    Los estudiantes están realizando
-    actividades de capacitación tecnológica
-    para apoyar a personas de la comunidad.
-</p>
-
-            <div id="avances-proyecto-2"></div>
-
-        </article>
-
-        <p class="org-demo">
-    Vista de demostración · Los avances registrados
-    se muestran utilizando el almacenamiento local
-    del navegador. Los estudiantes y sus estados
-    son datos de ejemplo.
-</p>
+</article>
 
     </main>
-
     <footer class="pie">
         <div class="container pie-interior">
-
-            <p>
-                <strong>Conecta TCU</strong><br>
-                Conocimiento con propósito.
-            </p>
-
-            <p>
-                Proyecto académico · Grupo 4 · SC-502 · 2026
-            </p>
-
+            <p><strong>Conecta TCU</strong><br>Conocimiento con propósito.</p>
+            <p>Proyecto académico · Grupo 4 · SC-502 · 2026</p>
         </div>
     </footer>
-
-<script>
-    const avances = JSON.parse(
-        localStorage.getItem("avancesTCU") || "[]"
-    );
-
-    console.log("Avances registrados:", avances);
-    const avancesProyecto1 = avances.filter(function(avance) {
-    return avance.proyecto === "1";
-});
-
-const avancesProyecto2 = avances.filter(function(avance) {
-    return avance.proyecto === "2";
-});
-
-const contenedor1 = document.getElementById("avances-proyecto-1");
-
-if (avancesProyecto1.length > 0) {
-    avancesProyecto1.forEach(function(avance) {
-        const parrafo = document.createElement("p");
-
-        parrafo.textContent = avance.fecha + " - " + avance.descripcion;
-
-        contenedor1.appendChild(parrafo);
-    });
-} else {
-    contenedor1.textContent =
-        "Todavía no hay avances vinculados a este proyecto.";
-}
-
-const contenedor2 = document.getElementById("avances-proyecto-2");
-
-if (avancesProyecto2.length > 0) {
-    avancesProyecto2.forEach(function(avance) {
-        const parrafo = document.createElement("p");
-
-        parrafo.textContent = avance.fecha + " - " + avance.descripcion;
-
-        contenedor2.appendChild(parrafo);
-    });
-} else {
-    contenedor2.textContent =
-        "Todavía no hay avances vinculados a este proyecto.";
-}
-
-</script>
-
+    <script src="../../js/organizacion.js?v=5"></script>
 </body>
 </html>
