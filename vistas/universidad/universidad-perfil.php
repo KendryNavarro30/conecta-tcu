@@ -1,10 +1,20 @@
 <?php
 
 require_once __DIR__ . "/../../config/sesion.php";
+require_once __DIR__ . "/../../modelos/UniversidadModelo.php";
 
 $usuarioActual = exigirPerfil("UNIVERSIDAD");
 
+$universidad = obtenerUniversidad(
+    $usuarioActual["id_usuario"]
+);
+
+if (!$universidad) {
+    exit("No se encontró la universidad.");
+}
+
 ?>
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -13,7 +23,7 @@ $usuarioActual = exigirPerfil("UNIVERSIDAD");
   <meta name="description" content="Conecta TCU: gestión de solicitudes y aprobación de proyectos de trabajo comunal universitario.">
   <title>Perfil de la universidad | Conecta TCU</title>
   <link rel="stylesheet" href="../../css/universidad.css">
-  <script src="../../js/universidad.js" defer></script>
+  <script src="../../js/universidad.js?v=2" defer></script>
 </head>
 <body data-pagina="perfil">
 <header class="barra-superior">
@@ -44,22 +54,69 @@ $usuarioActual = exigirPerfil("UNIVERSIDAD");
   <h2 class="titulo-elegante">Perfil de la universidad</h2><p>Consulta o modifica los datos institucionales.</p>
 </div><a class="boton boton-contorno" href="universidad-panel.php">Volver al panel</a></div>
 <div class="cuadricula cuadricula-lateral">
-  <section class="panel"><form id="formularioPerfil" class="formulario">
-    <div class="campo campo-completo"><label for="nombre">Nombre de la universidad *</label>
-      <input id="nombre" required maxlength="100"></div>
-    <div class="campo"><label for="encargado">Persona o área encargada *</label>
-      <input id="encargado" required maxlength="100"></div>
-    <div class="campo"><label for="correoInstitucional">Correo institucional *</label>
-      <input id="correoInstitucional" type="email" required maxlength="100"></div>
-    <div class="campo"><label for="telefono">Teléfono de contacto</label>
-      <input id="telefono" type="tel" maxlength="35"></div>
-    <div class="campo"><label for="sede">Sede o ubicación</label><input id="sede" maxlength="100"></div>
-    <div class="campo campo-completo"><button class="boton boton-azul" type="submit">Guardar cambios</button></div>
-  </form><div id="mensajePerfil" class="oculto" role="status" aria-live="polite"></div></section>
-  <aside class="panel panel-crema"><h3>Información importante</h3>
-    <p>Las solicitudes recibidas se muestran según el <strong>nombre de la universidad</strong>.</p>
-    <p>Si cambias ese nombre, el panel mostrará las solicitudes cuyo nombre coincida con el nuevo perfil.</p>
-    <p class="resumen">Este formulario guarda los cambios únicamente en el navegador actual.</p></aside>
+  <section class="panel">
+
+    <form id="formularioPerfil" class="formulario"
+          method="POST"
+          action="../../controladores/UniversidadControlador.php">
+
+        <input type="hidden" name="accion" value="actualizar_perfil">
+
+        <input type="hidden" name="csrf_token"
+               value="<?= htmlspecialchars($_SESSION["csrf_token"] ?? "") ?>">
+    <div class="campo campo-completo">
+    <label for="nombre">Nombre de la universidad *</label>
+    <input id="nombre" name="nombre" required maxlength="150"
+           value="<?= htmlspecialchars($universidad["nombre"] ?? "") ?>">
+</div>
+
+<div class="campo">
+    <label for="encargado">Persona o área encargada *</label>
+    <input id="encargado" name="encargado" required maxlength="150"
+           value="<?= htmlspecialchars($universidad["persona_encargada"] ?? "") ?>">
+</div>
+
+<div class="campo">
+    <label for="correoInstitucional">Correo institucional *</label>
+    <input id="correoInstitucional" name="correo" type="email" required maxlength="100"
+           value="<?= htmlspecialchars($universidad["correo"] ?? "") ?>">
+</div>
+
+<div class="campo">
+    <label for="telefono">Teléfono de contacto</label>
+    <input id="telefono" name="telefono" type="tel" maxlength="20"
+           value="<?= htmlspecialchars($universidad["telefono"] ?? "") ?>">
+</div>
+
+<div class="campo">
+    <label for="sede">Sede o ubicación</label>
+    <input id="sede" name="direccion" maxlength="255"
+           value="<?= htmlspecialchars($universidad["direccion"] ?? "") ?>">
+</div>
+<div class="campo campo-completo">
+    <button class="boton boton-azul" type="submit">
+        Guardar cambios
+    </button>
+</div>
+
+</form>
+
+<div id="mensajePerfil" class="oculto" role="status" aria-live="polite"></div>
+
+</section>
+
+<aside class="panel panel-crema">
+    <h3>Información importante</h3>
+
+    <p>Las solicitudes recibidas están asociadas a la universidad registrada.</p>
+
+    <p>Puedes actualizar los datos institucionales sin afectar las solicitudes existentes.</p>
+
+    <p class="resumen">
+        Los cambios realizados se guardan en la base de datos.
+    </p>
+</aside>
+
 </div>
 </main>
 <footer class="pie-pagina"><div class="contenedor pie-interior"><div>

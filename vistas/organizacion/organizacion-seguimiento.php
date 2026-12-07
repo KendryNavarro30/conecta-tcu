@@ -74,114 +74,9 @@ $usuarioActual = exigirPerfil("ORGANIZACION");
             </div>
         </div>
 
-        <article class="org-proyecto">
-
-            <div class="org-proyecto-superior">
-                <p class="org-codigo">PROYECTO 01</p>
-                <span class="org-estado">En ejecución</span>
-            </div>
-
-            <h2>Desarrollo de sitio web</h2>
-
-            <p class="org-descripcion">
-    Desarrollo de un sitio web para mejorar
-    la comunicación con la comunidad.
-</p>
-
-            <h3>Estudiantes seleccionados</h3>
-
-            <div class="table-responsive">
-                <table class="table table-striped">
-                    <thead>
-                        <tr>
-                            <th>Estudiante</th>
-                            <th>Estado</th>
-                            <th>Avances</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        <tr>
-                            <td>Lucía Rodríguez</td>
-                            <td>En ejecución</td>
-                            <td>Datos de ejemplo</td>
-                        </tr>
-                        <tr>
-                            <td>Carlos Méndez</td>
-                            <td>En ejecución</td>
-                            <td>Datos de ejemplo</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <h3>Seguimiento de avances</h3>
-
-            <p>
-    Los estudiantes se encuentran realizando
-    actividades relacionadas con el diseño
-    y desarrollo del sitio web.
-</p>
-
-            <div id="avances-proyecto-1"></div>
-
-        </article>
-
-
-        <article class="org-proyecto">
-
-            <div class="org-proyecto-superior">
-                <p class="org-codigo">PROYECTO 02</p>
-                <span class="org-estado">En ejecución</span>
-            </div>
-
-            <h2>Alfabetización digital</h2>
-
-            <p class="org-descripcion">
-    Apoyo en capacitaciones tecnológicas
-    para personas de la comunidad.
-</p>
-
-            <h3>Estudiantes seleccionados</h3>
-
-            <div class="table-responsive">
-                <table class="table table-striped">
-                    <thead>
-                        <tr>
-                            <th>Estudiante</th>
-                            <th>Estado</th>
-                            <th>Avances</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        <tr>
-                            <td>Andrea Vargas</td>
-                            <td>En ejecución</td>
-                            <td>Datos de ejemplo</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <h3>Seguimiento de avances</h3>
-
-            <p>
-    Los estudiantes están realizando
-    actividades de capacitación tecnológica
-    para apoyar a personas de la comunidad.
-</p>
-
-            <div id="avances-proyecto-2"></div>
-
-        </article>
-
-        <p class="org-demo">
-    Vista de demostración · Los avances registrados
-    se muestran utilizando el almacenamiento local
-    del navegador. Los estudiantes y sus estados
-    son datos de ejemplo.
-</p>
+        <div id="proyectos-asignados">
+    <p>Cargando proyectos asignados...</p>
+</div>
 
     </main>
 
@@ -201,49 +96,143 @@ $usuarioActual = exigirPerfil("ORGANIZACION");
     </footer>
 
 <script>
-    const avances = JSON.parse(
-        localStorage.getItem("avancesTCU") || "[]"
-    );
+    const contenedor = document.getElementById("proyectos-asignados");
 
-    console.log("Avances registrados:", avances);
-    const avancesProyecto1 = avances.filter(function(avance) {
-    return avance.proyecto === "1";
-});
+    function escaparTexto(texto) {
+        const elemento = document.createElement("div");
+        elemento.textContent = texto ?? "";
+        return elemento.innerHTML;
+    }
 
-const avancesProyecto2 = avances.filter(function(avance) {
-    return avance.proyecto === "2";
-});
+    async function cargarProyectosAsignados() {
+        try {
+            const respuesta = await fetch(
+                "../../controladores/OrganizacionControlador.php?accion=listar_proyectos_asignados"
+            );
 
-const contenedor1 = document.getElementById("avances-proyecto-1");
+            const datos = await respuesta.json();
 
-if (avancesProyecto1.length > 0) {
-    avancesProyecto1.forEach(function(avance) {
-        const parrafo = document.createElement("p");
+            if (!datos.success) {
+                contenedor.textContent = datos.mensaje;
+                return;
+            }
 
-        parrafo.textContent = avance.fecha + " - " + avance.descripcion;
+            contenedor.innerHTML = "";
 
-        contenedor1.appendChild(parrafo);
-    });
-} else {
-    contenedor1.textContent =
-        "Todavía no hay avances vinculados a este proyecto.";
+            if (datos.proyectos.length === 0) {
+                contenedor.textContent = "No hay proyectos asignados.";
+                return;
+            }
+
+            const respuestaAvances = await fetch(
+    "../../controladores/OrganizacionControlador.php?accion=listar_avances"
+);
+
+const datosAvances = await respuestaAvances.json();
+
+if (!datosAvances.success) {
+    throw new Error("No se pudieron cargar los avances.");
 }
 
-const contenedor2 = document.getElementById("avances-proyecto-2");
+const avances = datosAvances.avances;
 
-if (avancesProyecto2.length > 0) {
-    avancesProyecto2.forEach(function(avance) {
-        const parrafo = document.createElement("p");
+            datos.proyectos.forEach(function(proyecto) {
+                const tarjeta = document.createElement("article");
 
-        parrafo.textContent = avance.fecha + " - " + avance.descripcion;
+                tarjeta.className = "org-proyecto";
 
-        contenedor2.appendChild(parrafo);
-    });
+                tarjeta.innerHTML = `
+                    <div class="org-proyecto-superior">
+                        <p class="org-codigo">
+                            PROYECTO ${escaparTexto(proyecto.id_proyecto)}
+                        </p>
+
+                        <span class="org-estado">
+                            ${escaparTexto(proyecto.estado.replaceAll("_", " "))}
+                        </span>
+                    </div>
+
+                    <h2>${escaparTexto(proyecto.proyecto)}</h2>
+
+                    <p class="org-descripcion">
+                        ${escaparTexto(proyecto.descripcion)}
+                    </p>
+
+                    <h3>Estudiantes seleccionados</h3>
+
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Estudiante</th>
+                                    <th>Estado</th>
+                                    <th>Horas registradas</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        ${escaparTexto(proyecto.nombre)}
+                                        ${escaparTexto(proyecto.apellidos)}
+                                    </td>
+
+                                    <td>
+                                        ${escaparTexto(proyecto.estado.replaceAll("_", " "))}
+                                    </td>
+
+                                    <td>
+                                        ${escaparTexto(proyecto.horas_registradas)}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+const avancesProyecto = avances.filter(function(avance) {
+    return Number(avance.id_asignacion) === Number(proyecto.id_asignacion);
+});
+
+tarjeta.innerHTML += `<h3>Seguimiento de avances</h3>`;
+
+if (avancesProyecto.length === 0) {
+    tarjeta.innerHTML += `
+        <p>Todavía no hay avances registrados.</p>
+    `;
 } else {
-    contenedor2.textContent =
-        "Todavía no hay avances vinculados a este proyecto.";
+    avancesProyecto.forEach(function(avance) {
+        tarjeta.innerHTML += `
+            <div class="border rounded p-3 mb-3">
+                <h4>${escaparTexto(avance.titulo)}</h4>
+
+                <p>${escaparTexto(avance.descripcion)}</p>
+
+                <p><strong>Horas:</strong>
+                    ${escaparTexto(avance.horas)}
+                </p>
+
+                <p><strong>Fecha:</strong>
+                    ${escaparTexto(avance.fecha_registro)}
+                </p>
+
+                <p><strong>Archivo adjunto:</strong>
+                    ${escaparTexto(avance.nombre_archivo || "Sin archivo")}
+                </p>
+            </div>
+        `;
+    });
 }
 
+                contenedor.appendChild(tarjeta);
+            });
+
+        } catch (error) {
+            contenedor.textContent = "Error al cargar los proyectos asignados.";
+            console.error(error);
+        }
+    }
+
+    cargarProyectosAsignados();
 </script>
 
 </body>
