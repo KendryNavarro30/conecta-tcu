@@ -4,6 +4,7 @@ require_once __DIR__ . "/../../config/sesion.php";
 
 $usuarioActual = exigirPerfil("ORGANIZACION");
 
+require_once __DIR__ . "/partes/datos-organizacion.php";
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -16,29 +17,11 @@ $usuarioActual = exigirPerfil("ORGANIZACION");
     <link rel="stylesheet" href="../../css/organizacion.css">
 </head>
 <body class="org-pagina">
-    <header class="encabezado">
-        <div class="container barra">
-            <a class="marca" href="../../index.html">Conecta <strong>TCU</strong></a>
-            <p class="org-rol">ESPACIO DE ORGANIZACIÓN</p>
-            <div class="org-cuenta">
-                <a class="org-avatar" href="organizacion-perfil.php" aria-label="Ver perfil de Fundación Puentes">FP</a>
-                <div><a href="organizacion-perfil.php">Fundación Puentes</a><span>Organización de ejemplo</span></div>
-            </div>
-        </div>
-    </header>
-    <nav class="org-navegacion" aria-label="Opciones de la organización">
-        <div class="container org-enlaces">
-                <a href="organizacion-panel.php">Resumen</a>
-                <a href="organizacion-publicar.php">Publicar proyecto</a>
-                <a href="organizacion-proyectos.php">Mis proyectos</a>
-                <a href="organizacion-postulaciones.php" class="org-activo" aria-current="page">Postulaciones</a>
-                <a href="organizacion-perfil.php">Mi organización</a>
-        </div>
-    </nav>
+    <?php require __DIR__ . "/partes/menu-organizacion.php"; ?>
     <main class="container org-contenido" id="contenido">
         <div class="org-titulo-pagina">
             <div><p class="etiqueta">ESTUDIANTES CON GANAS DE APORTAR</p><h1>Postulaciones recibidas</h1><p class="org-descripcion">Revisá la información de cada estudiante antes de tomar una decisión.</p></div>
-            
+
         </div>
 
         <section class="card org-tarjeta">
@@ -130,7 +113,7 @@ $usuarioActual = exigirPerfil("ORGANIZACION");
 
 </section>
         <div class="org-aviso"><strong>Después de seleccionar:</strong> el estudiante debe solicitar la aprobación a su universidad. La selección de la organización todavía no equivale a una asignación definitiva.</div>
-        
+
     </main>
     <footer class="pie">
         <div class="container pie-interior">

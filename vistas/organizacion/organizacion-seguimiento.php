@@ -4,6 +4,7 @@ require_once __DIR__ . "/../../config/sesion.php";
 
 $usuarioActual = exigirPerfil("ORGANIZACION");
 
+require_once __DIR__ . "/partes/datos-organizacion.php";
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -21,43 +22,7 @@ $usuarioActual = exigirPerfil("ORGANIZACION");
 
 <body class="org-pagina">
 
-    <header class="encabezado">
-        <div class="container barra">
-
-            <a class="marca" href="../../index.html">
-                Conecta <strong>TCU</strong>
-            </a>
-
-            <p class="org-rol">ESPACIO DE ORGANIZACIÓN</p>
-
-            <div class="org-cuenta">
-                <a class="org-avatar"
-                   href="organizacion-perfil.php">FP</a>
-
-                <div>
-                    <a href="organizacion-perfil.php">
-                        Fundación Puentes
-                    </a>
-                    <span>Organización de ejemplo</span>
-                </div>
-            </div>
-
-        </div>
-    </header>
-
-    <nav class="org-navegacion">
-        <div class="container org-enlaces">
-
-            <a href="organizacion-panel.php">Resumen</a>
-            <a href="organizacion-publicar.php">Publicar proyecto</a>
-            <a href="organizacion-proyectos.php">Mis proyectos</a>
-            <a href="organizacion-postulaciones.php">Postulaciones</a>
-            <a href="organizacion-seguimiento.php"
-               class="org-activo">Seguimiento</a>
-            <a href="organizacion-perfil.php">Mi organización</a>
-
-        </div>
-    </nav>
+    <?php require __DIR__ . "/partes/menu-organizacion.php"; ?>
 
     <main class="container org-contenido">
 
@@ -218,6 +183,13 @@ if (avancesProyecto.length === 0) {
                 <p><strong>Archivo adjunto:</strong>
                     ${escaparTexto(avance.nombre_archivo || "Sin archivo")}
                 </p>
+
+                ${avance.nombre_archivo ? `
+                    <a class="btn btn-light"
+                       href="../../controladores/DescargaControlador.php?tipo=avance&id=${Number(avance.id_avance)}">
+                        Descargar evidencia
+                    </a>
+                ` : ""}
             </div>
         `;
     });
