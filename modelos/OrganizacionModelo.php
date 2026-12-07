@@ -629,6 +629,8 @@ function listarAvances($idOrganizacion) {
 
     $consulta = "SELECT
                     av.id_avance,
+                    av.id_asignacion,
+                    p.id_proyecto,
                     av.titulo,
                     av.descripcion,
                     av.horas,
@@ -874,4 +876,58 @@ function actualizarRevisionEntrega(
     mysqli_close($conexion);
 
     return $filasAfectadas === 1;
+}
+
+// Consultar los proyectos asignados de la organización
+function listarProyectosAsignados($idOrganizacion) {
+
+    $conexion = conectar();
+
+    $consulta = "SELECT
+                    a.id_asignacion,
+                    a.estado,
+                    p.id_proyecto,
+                    p.titulo AS proyecto,
+                    p.descripcion_necesidad AS descripcion,
+                    e.nombre,
+                    e.apellidos,
+                    COALESCE(
+                        (SELECT SUM(av.horas)
+                         FROM AVANCE av
+                         WHERE av.id_asignacion = a.id_asignacion),
+                        0
+                    ) AS horas_registradas
+                 FROM ASIGNACION a
+                 INNER JOIN SOLICITUD_APROBACION sa
+                    ON a.id_solicitud = sa.id_solicitud
+                 INNER JOIN POSTULACION po
+                    ON sa.id_postulacion = po.id_postulacion
+                 INNER JOIN PROYECTO p
+                    ON po.id_proyecto = p.id_proyecto
+                 INNER JOIN ESTUDIANTE e
+                    ON po.id_estudiante = e.id_estudiante
+                 WHERE p.id_organizacion = ?
+                 ORDER BY p.id_proyecto, e.nombre";
+
+    $sentencia = mysqli_prepare($conexion, $consulta);
+
+    mysqli_stmt_bind_param(
+        $sentencia,
+        "i",
+        $idOrganizacion
+    );
+
+    mysqli_stmt_execute($sentencia);
+
+    $resultado = mysqli_stmt_get_result($sentencia);
+
+    $proyectos = mysqli_fetch_all(
+        $resultado,
+        MYSQLI_ASSOC
+    );
+
+    mysqli_stmt_close($sentencia);
+    mysqli_close($conexion);
+
+    return $proyectos;
 }

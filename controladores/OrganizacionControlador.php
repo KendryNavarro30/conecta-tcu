@@ -636,6 +636,20 @@ function consultarAvances($idUsuario) {
     ]);
 }
 
+// Consultar los proyectos asignados de la organización
+function consultarProyectosAsignados($idUsuario) {
+
+    $idOrganizacion = obtenerIdOrganizacion($idUsuario);
+
+    $proyectos = listarProyectosAsignados($idOrganizacion);
+
+    responder(200, [
+        "success" => true,
+        "proyectos" => $proyectos,
+        "total" => count($proyectos)
+    ]);
+}
+
 
 // Consultar las entregas finales
 function consultarEntregasFinales($idUsuario) {
@@ -782,6 +796,11 @@ if ($accion === "obtener_postulacion") {
 if ($accion === "listar_avances") {
 
     consultarAvances($idUsuario);
+}
+
+if ($accion === "listar_proyectos_asignados") {
+
+    consultarProyectosAsignados($idUsuario);
 }
 
 if ($accion === "listar_entregas") {

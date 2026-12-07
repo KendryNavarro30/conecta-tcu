@@ -1,8 +1,17 @@
 <?php
 
+require_once __DIR__ . "/../../modelos/UniversidadModelo.php";
 require_once __DIR__ . "/../../config/sesion.php";
 
 $usuarioActual = exigirPerfil("UNIVERSIDAD");
+
+$universidad = obtenerUniversidad($usuarioActual["id_usuario"]);
+
+if (!$universidad) {
+    exit("No se encontró la universidad.");
+}
+
+$proyectos = listarProyectosAprobados($universidad["id_universidad"]);
 
 ?>
 <!DOCTYPE html>
@@ -55,38 +64,62 @@ $usuarioActual = exigirPerfil("UNIVERSIDAD");
                     Volver al panel
                 </a>
 
-                <div class="panel mt-4 p-4 bg-white border rounded">
+                <?php if (empty($proyectos)): ?>
 
-                    <h2 class="titulo-elegante">
-                        Sitio web para una fundación
-                    </h2>
+    <div class="panel">
+        <p>No hay proyectos aprobados por el momento.</p>
+    </div>
 
-                    <p>
-                        <strong>Estudiante:</strong> Max Zamora
-                    </p>
+<?php else: ?>
 
-                    <p>
-                        <strong>Organización:</strong> Fundación Crecer
-                    </p>
+    <?php foreach ($proyectos as $proyecto): ?>
 
-                    <p>
-                        <strong>Universidad:</strong> Universidad Fidélitas
-                    </p>
+        <div class="panel mt-4 p-4 bg-white border rounded">
 
-                    <p>
-                        <strong>Estado:</strong> Aprobado
-                    </p>
+            <h2 class="titulo-elegante">
+                <?= htmlspecialchars($proyecto["proyecto"]) ?>
+            </h2>
 
-                    <p>
-                        <strong>Horas estimadas:</strong> 150 horas
-                    </p>
+            <p>
+                <strong>Estudiante:</strong>
+                <?= htmlspecialchars($proyecto["nombre"] . " " . $proyecto["apellidos"]) ?>
+            </p>
 
-                    <a href="universidad-revision.php?id=2"
-                       class="boton boton-contorno">
-                        Consultar proyecto
-                    </a>
+            <p>
+                <strong>Organización:</strong>
+                <?= htmlspecialchars($proyecto["organizacion"]) ?>
+            </p>
 
-                </div>
+            <p>
+                <strong>Universidad:</strong>
+                <?= htmlspecialchars($proyecto["universidad"]) ?>
+            </p>
+
+            <p>
+                <strong>Estado:</strong>
+                <?= htmlspecialchars($proyecto["estado_solicitud"]) ?>
+            </p>
+
+            <p>
+                <strong>Estado de asignación:</strong>
+                <?= htmlspecialchars($proyecto["estado_asignacion"] ?? "Sin asignar") ?>
+            </p>
+
+            <p>
+                <strong>Horas estimadas:</strong>
+                <?= htmlspecialchars($proyecto["horas_estimadas"]) ?> horas
+            </p>
+
+            <a href="universidad-detalle-proyecto.php?id=<?= (int)$proyecto["id_solicitud"] ?>"
+   class="boton boton-contorno">
+    Consultar proyecto
+</a>
+
+        </div>
+
+    <?php endforeach; ?>
+
+<?php endif; ?>
 
             </div>
         </section>
