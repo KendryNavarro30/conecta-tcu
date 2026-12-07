@@ -4,6 +4,7 @@ require_once __DIR__ . "/../../config/sesion.php";
 
 $usuarioActual = exigirPerfil("ORGANIZACION");
 
+require_once __DIR__ . "/partes/datos-organizacion.php";
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -16,39 +17,11 @@ $usuarioActual = exigirPerfil("ORGANIZACION");
     <link rel="stylesheet" href="../../css/organizacion.css">
 </head>
 <body class="org-pagina">
-    <header class="encabezado">
-        <div class="container barra">
-            <a class="marca" href="../../index.html">Conecta <strong>TCU</strong></a>
-            <p class="org-rol">ESPACIO DE ORGANIZACIÓN</p>
-            <div class="org-cuenta">
-
-    <a class="org-avatar" id="org-avatar-cuenta"
-        href="organizacion-perfil.php"
-        aria-label="Ver perfil de la organización">O</a>
-
-    <div>
-        <a href="organizacion-perfil.php" id="org-nombre-cuenta">
-            Cargando...
-        </a>
-        <span>Organización</span>
-    </div>
-
-</div>
-        </div>
-    </header>
-    <nav class="org-navegacion" aria-label="Opciones de la organización">
-        <div class="container org-enlaces">
-                <a href="organizacion-panel.php">Resumen</a>
-                <a href="organizacion-publicar.php">Publicar proyecto</a>
-                <a href="organizacion-proyectos.php">Mis proyectos</a>
-                <a href="organizacion-postulaciones.php">Postulaciones</a>
-                <a href="organizacion-perfil.php" class="org-activo" aria-current="page">Mi organización</a>
-        </div>
-    </nav>
+    <?php require __DIR__ . "/partes/menu-organizacion.php"; ?>
     <main class="container org-contenido" id="contenido">
         <div class="org-titulo-pagina">
             <div><p class="etiqueta">TU ORGANIZACIÓN EN CONECTA TCU</p><h1>Perfil de la organización</h1><p class="org-descripcion">Mantené clara la información que permite a los estudiantes conocer su propósito.</p></div>
-            
+
         </div>
         <div class="row">
             <section class="col-sm-8"><div class="card org-tarjeta"><div class="card-body">
@@ -107,7 +80,7 @@ $usuarioActual = exigirPerfil("ORGANIZACION");
 
 </aside>
         </div>
-        
+
     </main>
     <footer class="pie">
         <div class="container pie-interior">

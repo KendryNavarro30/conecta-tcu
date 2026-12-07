@@ -15,6 +15,7 @@ $entregas = listarEntregasFinales($organizacion["id_organizacion"]);
 function textoEntrega($valor) {
     return htmlspecialchars((string) ($valor ?? ""), ENT_QUOTES, "UTF-8");
 }
+require_once __DIR__ . "/partes/datos-organizacion.php";
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -27,27 +28,7 @@ function textoEntrega($valor) {
     <link rel="stylesheet" href="../../css/organizacion.css">
 </head>
 <body class="org-pagina">
-    <header class="encabezado">
-        <div class="container barra">
-            <a class="marca" href="../../index.html">Conecta <strong>TCU</strong></a>
-            <p class="org-rol">ESPACIO DE ORGANIZACIÓN</p>
-            <a href="organizacion-perfil.php">
-                <?= textoEntrega($organizacion["nombre"]) ?>
-            </a>
-        </div>
-    </header>
-
-    <nav class="org-navegacion" aria-label="Opciones de la organización">
-        <div class="container org-enlaces">
-            <a href="organizacion-panel.php">Resumen</a>
-            <a href="organizacion-publicar.php">Publicar proyecto</a>
-            <a href="organizacion-proyectos.php">Mis proyectos</a>
-            <a href="organizacion-postulaciones.php">Postulaciones</a>
-            <a href="organizacion-seguimiento.php">Seguimiento</a>
-            <a href="organizacion-entregas.php" class="org-activo" aria-current="page">Entregas finales</a>
-            <a href="organizacion-perfil.php">Mi organización</a>
-        </div>
-    </nav>
+    <?php require __DIR__ . "/partes/menu-organizacion.php"; ?>
 
     <main class="container org-contenido">
         <div class="org-titulo-pagina">

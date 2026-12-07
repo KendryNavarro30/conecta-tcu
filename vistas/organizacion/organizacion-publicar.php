@@ -4,6 +4,7 @@ require_once __DIR__ . "/../../config/sesion.php";
 
 $usuarioActual = exigirPerfil("ORGANIZACION");
 
+require_once __DIR__ . "/partes/datos-organizacion.php";
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -16,35 +17,17 @@ $usuarioActual = exigirPerfil("ORGANIZACION");
     <link rel="stylesheet" href="../../css/organizacion.css">
 </head>
 <body class="org-pagina">
-    <header class="encabezado">
-        <div class="container barra">
-            <a class="marca" href="../../index.html">Conecta <strong>TCU</strong></a>
-            <p class="org-rol">ESPACIO DE ORGANIZACIÓN</p>
-            <div class="org-cuenta">
-                <a class="org-avatar" href="organizacion-perfil.php" aria-label="Ver perfil de Fundación Puentes">FP</a>
-                <div><a href="organizacion-perfil.php">Fundación Puentes</a><span>Organización de ejemplo</span></div>
-            </div>
-        </div>
-    </header>
-    <nav class="org-navegacion" aria-label="Opciones de la organización">
-        <div class="container org-enlaces">
-                <a href="organizacion-panel.php">Resumen</a>
-                <a href="organizacion-publicar.php" class="org-activo" aria-current="page">Publicar proyecto</a>
-                <a href="organizacion-proyectos.php">Mis proyectos</a>
-                <a href="organizacion-postulaciones.php">Postulaciones</a>
-                <a href="organizacion-perfil.php">Mi organización</a>
-        </div>
-    </nav>
+    <?php require __DIR__ . "/partes/menu-organizacion.php"; ?>
     <main class="container org-contenido" id="contenido">
         <div class="org-titulo-pagina">
             <div><p class="etiqueta">UNA NECESIDAD, UNA OPORTUNIDAD</p><h1>Publicar un proyecto</h1><p class="org-descripcion">Contanos qué necesita tu organización y cómo pueden aportar los estudiantes.</p></div>
-            
+
         </div>
         <div class="row">
             <section class="col-sm-8">
                 <div class="card org-tarjeta"><div class="card-body">
                     <h2>Información del proyecto</h2><p class="org-descripcion">Completá todos los campos con la información del proyecto que deseás publicar.</p>
-            
+
                     <form id="org-form-publicar">
                         <input type="hidden" name="csrf_token"
                          value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8") ?>">
@@ -78,7 +61,7 @@ $usuarioActual = exigirPerfil("ORGANIZACION");
             </section>
             <aside class="col-sm-4"><div class="org-guia"><p class="etiqueta">ANTES DE PUBLICAR</p><h2>Una propuesta clara conecta mejor.</h2><ul><li>Explicá el problema que necesita atención.</li><li>Indicá actividades concretas y alcanzables.</li><li>Definí los conocimientos que requiere el estudiante.</li></ul><p>Seleccionar a un estudiante es el paso previo a la revisión de su universidad.</p></div><div id="org-resultado-publicacion" class="org-resultado" role="status" aria-live="polite"></div></aside>
         </div>
-        
+
     </main>
     <footer class="pie">
         <div class="container pie-interior">
