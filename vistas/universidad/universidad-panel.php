@@ -1,8 +1,39 @@
 <?php
 
 require_once __DIR__ . "/../../config/sesion.php";
+require_once __DIR__ . "/../../modelos/UniversidadModelo.php";
 
 $usuarioActual = exigirPerfil("UNIVERSIDAD");
+
+$universidad = obtenerUniversidad($usuarioActual["id_usuario"]);
+
+if (!$universidad) {
+    exit("No se encontró la universidad.");
+}
+
+$solicitudes = listarSolicitudesUniversidad(
+    $universidad["id_universidad"]
+);
+
+$total = count($solicitudes);
+$pendientes = 0;
+$aprobadas = 0;
+$rechazadas = 0;
+
+foreach ($solicitudes as $solicitud) {
+
+    if ($solicitud["estado"] == "PENDIENTE") {
+        $pendientes++;
+    }
+
+    if ($solicitud["estado"] == "APROBADA") {
+        $aprobadas++;
+    }
+
+    if ($solicitud["estado"] == "RECHAZADA") {
+        $rechazadas++;
+    }
+}
 
 ?>
 
@@ -15,7 +46,6 @@ $usuarioActual = exigirPerfil("UNIVERSIDAD");
   <meta name="description" content="Conecta TCU: gestión de solicitudes y aprobación de proyectos de trabajo comunal universitario.">
   <title>Panel de la universidad | Conecta TCU</title>
   <link rel="stylesheet" href="../../css/universidad.css">
-  <script src="../../js/universidad.js" defer></script>
 </head>
 
 <body data-pagina="panel">
@@ -65,15 +95,35 @@ $usuarioActual = exigirPerfil("UNIVERSIDAD");
     <div class="encabezado-seccion">
       <div><span class="etiqueta">PANEL PRINCIPAL</span>
         <h2 class="titulo-elegante">Resumen de solicitudes</h2>
-        <p id="nombreUniversidad">Universidad</p>
-      </div><span class="aviso-ejemplo">Datos de ejemplo para probar las pantallas</span>
+        <p id="nombreUniversidad">
+    <?= htmlspecialchars($universidad["nombre"]) ?>
+</p>
+      </div>
     </div>
+
     <section class="tarjetas-estadisticas" aria-label="Resumen estadístico">
-      <div class="estadistica"><strong class="valor" id="total">0</strong><span class="descripcion">Solicitudes recibidas</span></div>
-      <div class="estadistica"><strong class="valor" id="pendientes">0</strong><span class="descripcion">Pendientes</span></div>
-      <div class="estadistica"><strong class="valor" id="aprobadas">0</strong><span class="descripcion">Aprobadas</span></div>
-      <div class="estadistica"><strong class="valor" id="rechazadas">0</strong><span class="descripcion">Rechazadas</span></div>
-    </section>
+
+  <div class="estadistica">
+    <strong class="valor"><?= $total ?></strong>
+    <span class="descripcion">Solicitudes recibidas</span>
+  </div>
+
+  <div class="estadistica">
+    <strong class="valor"><?= $pendientes ?></strong>
+    <span class="descripcion">Pendientes</span>
+  </div>
+
+  <div class="estadistica">
+    <strong class="valor"><?= $aprobadas ?></strong>
+    <span class="descripcion">Aprobadas</span>
+  </div>
+
+  <div class="estadistica">
+    <strong class="valor"><?= $rechazadas ?></strong>
+    <span class="descripcion">Rechazadas</span>
+  </div>
+
+</section>
     <section class="panel">
       <div class="encabezado-seccion">
         <div>
@@ -93,7 +143,42 @@ $usuarioActual = exigirPerfil("UNIVERSIDAD");
               <th>Acción</th>
             </tr>
           </thead>
-          <tbody id="tablaPanel"></tbody>
+          <tbody>
+
+    <?php foreach (array_slice($solicitudes, 0, 5) as $solicitud): ?>
+
+        <tr>
+            <td>
+                #<?= (int)$solicitud["id_solicitud"] ?>
+            </td>
+
+            <td>
+                <?= htmlspecialchars($solicitud["nombre"] . " " . $solicitud["apellidos"]) ?>
+            </td>
+
+            <td>
+                <?= htmlspecialchars($solicitud["proyecto"]) ?>
+            </td>
+
+            <td>
+                <?= htmlspecialchars($solicitud["fecha_envio"]) ?>
+            </td>
+
+            <td>
+                <?= htmlspecialchars($solicitud["estado"]) ?>
+            </td>
+
+            <td>
+                <a class="boton boton-azul boton-pequeno"
+                   href="universidad-revision.php?id=<?= (int)$solicitud["id_solicitud"] ?>">
+                    Revisar
+                </a>
+            </td>
+        </tr>
+
+    <?php endforeach; ?>
+
+</tbody>
         </table>
       </div>
       <div id="panelVacio" class="mensaje info oculto">No hay solicitudes para el nombre de universidad configurado. Puedes editarlo en Mi perfil.</div>

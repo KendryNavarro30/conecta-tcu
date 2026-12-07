@@ -4,82 +4,132 @@ require_once __DIR__ . "/../../config/sesion.php";
 
 $usuarioActual = exigirPerfil("ORGANIZACION");
 
-require_once __DIR__ . "/partes/datos-organizacion.php";
 ?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Conecta TCU | Perfil de la organización</title>
+    <title>Conecta TCU | Postulaciones recibidas</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../../css/estilos.css">
     <link rel="stylesheet" href="../../css/organizacion.css">
 </head>
 <body class="org-pagina">
-    <?php require __DIR__ . "/partes/menu-organizacion.php"; ?>
+    <header class="encabezado">
+        <div class="container barra">
+            <a class="marca" href="../../index.html">Conecta <strong>TCU</strong></a>
+            <p class="org-rol">ESPACIO DE ORGANIZACIÓN</p>
+            <div class="org-cuenta">
+                <a class="org-avatar" href="organizacion-perfil.php" aria-label="Ver perfil de Fundación Puentes">FP</a>
+                <div><a href="organizacion-perfil.php">Fundación Puentes</a><span>Organización de ejemplo</span></div>
+            </div>
+        </div>
+    </header>
+    <nav class="org-navegacion" aria-label="Opciones de la organización">
+        <div class="container org-enlaces">
+                <a href="organizacion-panel.php">Resumen</a>
+                <a href="organizacion-publicar.php">Publicar proyecto</a>
+                <a href="organizacion-proyectos.php">Mis proyectos</a>
+                <a href="organizacion-postulaciones.php" class="org-activo" aria-current="page">Postulaciones</a>
+                <a href="organizacion-perfil.php">Mi organización</a>
+        </div>
+    </nav>
     <main class="container org-contenido" id="contenido">
         <div class="org-titulo-pagina">
-            <div><p class="etiqueta">TU ORGANIZACIÓN EN CONECTA TCU</p><h1>Perfil de la organización</h1><p class="org-descripcion">Mantené clara la información que permite a los estudiantes conocer su propósito.</p></div>
+            <div><p class="etiqueta">ESTUDIANTES CON GANAS DE APORTAR</p><h1>Postulaciones recibidas</h1><p class="org-descripcion">Revisá la información de cada estudiante antes de tomar una decisión.</p></div>
             
         </div>
-        <div class="row">
-            <section class="col-sm-8"><div class="card org-tarjeta"><div class="card-body">
-                <h2>Información de contacto</h2><p class="org-descripcion">
-                    Actualizá la información de contacto de tu organización.</p>
-                <form id="org-form-perfil">
 
-    <input type="hidden" name="csrf_token"
-        value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8") ?>">
-                    <div class="org-campo"><label class="form-label" for="org-perfil-nombre">Nombre de la organización</label><input class="form-control" id="org-perfil-nombre"
-    name="nombre" maxlength="100" required></div>
-                    <div class="row">
-                        <div class="col-sm-6 org-campo"><label class="form-label" for="org-perfil-tipo">Tipo de organización</label><select class="form-select" id="org-perfil-tipo" name="tipo" required><option value="Fundación">Fundación</option><option value="Asociación">Asociación</option><option value="Institución comunitaria">Institución comunitaria</option></select></div>
-                        <div class="col-sm-6 org-campo"><label class="form-label" for="org-perfil-encargado">Persona encargada</label><input class="form-control" id="org-perfil-encargado" name="encargado" maxlength="100"required></div>
-                    </div>
-                    <div class="row">
-                        <div class="col-sm-7 org-campo"><label class="form-label" for="org-perfil-correo">Correo electrónico</label><input class="form-control" id="org-perfil-correo" name="correo" type="email" maxlength="120" required></div>
-                        <div class="col-sm-5 org-campo"><label class="form-label" for="org-perfil-telefono">Teléfono</label><input class="form-control" id="org-perfil-telefono" name="telefono" type="tel" maxlength="8"  required><p class="ayuda">8 dígitos, sin espacios ni guiones.</p></div>
-                    </div>
-                    <div class="org-campo"><label class="form-label" for="org-perfil-direccion">Ubicación</label><input class="form-control" id="org-perfil-direccion" name="direccion" maxlength="160"  required></div>
-                    <div class="org-campo"><label class="form-label" for="org-perfil-descripcion">Descripción de la organización</label><textarea class="form-control" id="org-perfil-descripcion"
-    name="descripcion" rows="4" maxlength="800" required></textarea></div>
-                    <p class="org-mensaje" id="org-mensaje-perfil" role="status" aria-live="polite"></p>
-                    <button class="btn btn-primary" id="org-boton-perfil" type="submit" disabled>
-    Guardar cambios
-</button>
-                </form>
-            </div></div></section>
-            <aside class="col-sm-4">
+        <section class="card org-tarjeta">
 
-    <section class="org-resumen-perfil" aria-labelledby="org-vista-nombre">
+    <div class="card-body">
 
-        <p class="org-avatar org-avatar-grande" aria-hidden="true">O</p>
+        <div class="org-filtro">
 
-        <p class="etiqueta">ASÍ SE PRESENTA TU ORGANIZACIÓN</p>
+            <div>
 
-        <h2 id="org-vista-nombre"></h2>
+                <h2>Personas interesadas</h2>
 
-        <p class="org-tipo-perfil" id="org-vista-tipo"></p>
+                <p class="org-descripcion"
+                   id="org-cantidad-postulaciones"
+                   role="status"
+                   aria-live="polite">
 
-        <p id="org-vista-descripcion"></p>
+                    Cargando postulaciones...
 
-        <div class="org-contacto">
+                </p>
 
-            <p id="org-vista-encargado"></p>
+            </div>
 
-            <p id="org-vista-correo"></p>
+            <div>
 
-            <p id="org-vista-telefono"></p>
+                <label class="form-label"
+                       for="org-filtro-proyecto">
 
-            <p id="org-vista-direccion"></p>
+                    Filtrar por proyecto
+
+                </label>
+
+                <select class="form-select"
+                        id="org-filtro-proyecto"
+                        disabled>
+
+                    <option value="0">
+                        Todos los proyectos
+                    </option>
+
+                </select>
+
+            </div>
 
         </div>
 
-    </section>
+        <p class="org-mensaje"
+           id="org-mensaje-postulaciones"
+           role="status"
+           aria-live="polite">
+        </p>
 
-</aside>
+        <div class="org-tabla-contenedor">
+
+            <table class="org-tabla">
+
+                <caption>
+                    Postulaciones recibidas por la organización.
+                </caption>
+
+                <thead>
+
+                    <tr>
+                        <th scope="col">Estudiante</th>
+                        <th scope="col">Proyecto</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Acción</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="org-lista-postulaciones">
+
+                    <tr>
+
+                        <td colspan="4">
+                            Cargando postulaciones...
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
         </div>
+
+    </div>
+
+</section>
+        <div class="org-aviso"><strong>Después de seleccionar:</strong> el estudiante debe solicitar la aprobación a su universidad. La selección de la organización todavía no equivale a una asignación definitiva.</div>
         
     </main>
     <footer class="pie">
@@ -88,6 +138,6 @@ require_once __DIR__ . "/partes/datos-organizacion.php";
             <p>Proyecto académico · Grupo 4 · SC-502 · 2026</p>
         </div>
     </footer>
-    <script src="../../js/organizacion.js?v=2"></script>
+   <script src="../../js/organizacion.js?v=5"></script>
 </body>
 </html>

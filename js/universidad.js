@@ -305,24 +305,49 @@ function iniciarRevision() {
 }
 
 function iniciarPerfil() {
+
     var formulario = document.getElementById('formularioPerfil');
-    var perfil = obtenerPerfil();
-    document.getElementById('nombre').value = perfil.nombre;
-    document.getElementById('encargado').value = perfil.encargado;
-    document.getElementById('correoInstitucional').value = perfil.correo;
-    document.getElementById('telefono').value = perfil.telefono;
-    document.getElementById('sede').value = perfil.sede;
-    formulario.addEventListener('submit', function(evento) {
+
+    formulario.addEventListener('submit', async function(evento) {
+
         evento.preventDefault();
-        var nuevoPerfil = {
-            nombre: document.getElementById('nombre').value.trim(),
-            encargado: document.getElementById('encargado').value.trim(),
-            correo: document.getElementById('correoInstitucional').value.trim(),
-            telefono: document.getElementById('telefono').value.trim(),
-            sede: document.getElementById('sede').value.trim()
-        };
-        localStorage.setItem(CLAVE_PERFIL, JSON.stringify(nuevoPerfil));
-        mostrarMensaje('mensajePerfil', 'Los datos de la universidad se guardaron correctamente en este navegador.', 'exito');
+
+        var datos = new FormData(formulario);
+
+        try {
+
+            var respuesta = await fetch(formulario.action, {
+                method: 'POST',
+                body: datos
+            });
+
+            var resultado = await respuesta.json();
+
+            if (respuesta.ok && resultado.exito) {
+
+                mostrarMensaje(
+                    'mensajePerfil',
+                    resultado.mensaje,
+                    'exito'
+                );
+
+            } else {
+
+                mostrarMensaje(
+                    'mensajePerfil',
+                    resultado.mensaje || 'No se pudo actualizar el perfil.',
+                    'error'
+                );
+            }
+
+        } catch (error) {
+
+            mostrarMensaje(
+                'mensajePerfil',
+                'Ocurrió un error al guardar los cambios.',
+                'error'
+            );
+        }
     });
 }
 

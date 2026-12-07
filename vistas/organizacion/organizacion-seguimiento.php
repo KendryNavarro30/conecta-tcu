@@ -4,276 +4,236 @@ require_once __DIR__ . "/../../config/sesion.php";
 
 $usuarioActual = exigirPerfil("ORGANIZACION");
 
-require_once __DIR__ . "/partes/datos-organizacion.php";
 ?>
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Conecta TCU | Revisión de postulantes</title>
+
+    <title>Conecta TCU | Seguimiento de proyectos</title>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../../css/estilos.css">
     <link rel="stylesheet" href="../../css/organizacion.css">
 </head>
+
 <body class="org-pagina">
-    <?php require __DIR__ . "/partes/menu-organizacion.php"; ?>
-    <main class="container org-contenido" id="contenido">
-        <div class="org-titulo-pagina">
-            <div><p class="etiqueta">UNA DECISIÓN QUE ABRE EL SIGUIENTE PASO</p><h1>Revisar postulación</h1><p class="org-descripcion">Consultá la información del estudiante y registrá una decisión.</p>
-</div>
-            <a class="btn btn-light" href="organizacion-postulaciones.php">← Volver al listado</a>
-        </div>
-       <div class="org-aviso">
 
-    La aceptación del estudiante permite continuar
-    con la solicitud de aprobación universitaria.
-    Esta decisión no equivale a una asignación definitiva.
+    <header class="encabezado">
+        <div class="container barra">
 
-</div>
-<p class="org-mensaje"
-   id="org-mensaje-revision"
-   role="status"
-   aria-live="polite">
+            <a class="marca" href="../../index.html">
+                Conecta <strong>TCU</strong>
+            </a>
 
-    Cargando información de la postulación...
+            <p class="org-rol">ESPACIO DE ORGANIZACIÓN</p>
 
-</p>
-
-<article class="card org-tarjeta org-postulante"
-         id="org-detalle-postulacion"
-         hidden>
-
-    <div class="card-body">
-
-        <div class="org-encabezado-postulante">
-
-            <div class="org-identidad">
-
-                <span class="org-iniciales"
-                      id="org-postulante-iniciales"
-                      aria-hidden="true">
-                </span>
+            <div class="org-cuenta">
+                <a class="org-avatar"
+                   href="organizacion-perfil.php">FP</a>
 
                 <div>
-
-                    <p class="etiqueta">
-                        POSTULACIÓN RECIBIDA
-                    </p>
-
-                    <h2 id="org-postulante-nombre"></h2>
-
-                    <p class="org-descripcion"
-                       id="org-postulante-formacion">
-                    </p>
-
+                    <a href="organizacion-perfil.php">
+                        Fundación Puentes
+                    </a>
+                    <span>Organización de ejemplo</span>
                 </div>
-
-            </div>
-
-            <p class="org-estado"
-               id="org-postulante-estado"
-               role="status">
-            </p>
-
-        </div>
-
-        <p class="org-proyecto-elegido">
-
-            <strong>Proyecto:</strong>
-
-            <span id="org-postulante-proyecto"></span>
-
-        </p>
-
-        <div class="row">
-
-            <div class="col-sm-7">
-
-                <h3>Motivo para participar</h3>
-
-                <p id="org-postulante-motivacion"></p>
-
-                <h3>Conocimientos</h3>
-
-                <p id="org-postulante-habilidades"></p>
-
-                <h3>Correo electrónico</h3>
-
-                <p id="org-postulante-correo"></p>
-
-            </div>
-
-            <div class="col-sm-5">
-
-                <h3>Disponibilidad</h3>
-
-                <p id="org-postulante-disponibilidad"></p>
-
-                <h3>Teléfono</h3>
-
-                <p id="org-postulante-telefono"></p>
-
-                <h3>Fecha de postulación</h3>
-
-                <p id="org-postulante-fecha"></p>
-
             </div>
 
         </div>
+    </header>
 
-        <hr>
+    <nav class="org-navegacion">
+        <div class="container org-enlaces">
 
-        <h3>Capacidad del proyecto</h3>
-
-        <div class="row text-center mb-4">
-
-            <div class="col-4">
-
-                <p class="org-descripcion">
-                    Cupos totales
-                </p>
-
-                <h2 id="org-cupos-totales">0</h2>
-
-            </div>
-
-            <div class="col-4">
-
-                <p class="org-descripcion">
-                    Cupos ocupados
-                </p>
-
-                <h2 id="org-cupos-ocupados">0</h2>
-
-            </div>
-
-            <div class="col-4">
-
-                <p class="org-descripcion">
-                    Cupos disponibles
-                </p>
-
-                <h2 id="org-cupos-disponibles">0</h2>
-
-            </div>
+            <a href="organizacion-panel.php">Resumen</a>
+            <a href="organizacion-publicar.php">Publicar proyecto</a>
+            <a href="organizacion-proyectos.php">Mis proyectos</a>
+            <a href="organizacion-postulaciones.php">Postulaciones</a>
+            <a href="organizacion-seguimiento.php"
+               class="org-activo">Seguimiento</a>
+            <a href="organizacion-perfil.php">Mi organización</a>
 
         </div>
+    </nav>
 
-        <hr>
+    <main class="container org-contenido">
 
-        <form id="org-form-decision" hidden>
+        <div class="org-titulo-pagina">
+            <div>
+                <p class="etiqueta">CONTROL DE PARTICIPACIÓN</p>
 
-            <input type="hidden"
-                   name="csrf_token"
-                   value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                <h1>Proyectos asignados</h1>
 
-            <input type="hidden"
-                   name="accion"
-                   value="decidir_postulacion">
-
-            <input type="hidden"
-                   name="id_postulacion"
-                   id="org-id-postulacion">
-
-            <div class="mb-3">
-
-                <label class="form-label"
-                       for="org-decision-estado">
-
-                    Decisión de la organización
-
-                </label>
-
-                <select class="form-select"
-                        id="org-decision-estado"
-                        name="estado"
-                        required>
-
-                    <option value="">
-                        Seleccioná una opción
-                    </option>
-
-                    <option value="ACEPTADA">
-                        Aceptar estudiante
-                    </option>
-
-                    <option value="RECHAZADA">
-                        Rechazar postulación
-                    </option>
-
-                </select>
-
+                <p class="org-descripcion">
+                    Consulta los estudiantes seleccionados
+                    y revisa el seguimiento de sus avances.
+                </p>
             </div>
+        </div>
 
-            <div class="mb-3">
-
-                <label class="form-label"
-                       for="org-decision-observacion">
-
-                    Observaciones
-
-                </label>
-
-                <textarea class="form-control"
-                          id="org-decision-observacion"
-                          name="observacion"
-                          rows="4"
-                          maxlength="500"
-                          placeholder="Escribí una observación sobre la decisión..."></textarea>
-
-                <small class="org-descripcion">
-                    Campo opcional. Máximo 500 caracteres.
-                </small>
-
-            </div>
-
-            <button class="btn btn-primary"
-                    id="org-boton-decision"
-                    type="submit"
-                    disabled>
-
-                Registrar decisión
-
-            </button>
-
-        </form>
-
-        <section id="org-decision-registrada" hidden>
-
-            <h3>Decisión registrada</h3>
-
-            <p>
-
-                <strong>Fecha de decisión:</strong>
-
-                <span id="org-fecha-decision"></span>
-
-            </p>
-
-            <h3>Observaciones</h3>
-
-            <p id="org-observacion-registrada"></p>
-
-        </section>
-
-        <p class="org-mensaje"
-           id="org-mensaje-decision"
-           role="status"
-           aria-live="polite">
-        </p>
-
-    </div>
-
-</article>
+        <div id="proyectos-asignados">
+    <p>Cargando proyectos asignados...</p>
+</div>
 
     </main>
+
     <footer class="pie">
         <div class="container pie-interior">
-            <p><strong>Conecta TCU</strong><br>Conocimiento con propósito.</p>
-            <p>Proyecto académico · Grupo 4 · SC-502 · 2026</p>
+
+            <p>
+                <strong>Conecta TCU</strong><br>
+                Conocimiento con propósito.
+            </p>
+
+            <p>
+                Proyecto académico · Grupo 4 · SC-502 · 2026
+            </p>
+
         </div>
     </footer>
-    <script src="../../js/organizacion.js?v=5"></script>
+
+<script>
+    const contenedor = document.getElementById("proyectos-asignados");
+
+    function escaparTexto(texto) {
+        const elemento = document.createElement("div");
+        elemento.textContent = texto ?? "";
+        return elemento.innerHTML;
+    }
+
+    async function cargarProyectosAsignados() {
+        try {
+            const respuesta = await fetch(
+                "../../controladores/OrganizacionControlador.php?accion=listar_proyectos_asignados"
+            );
+
+            const datos = await respuesta.json();
+
+            if (!datos.success) {
+                contenedor.textContent = datos.mensaje;
+                return;
+            }
+
+            contenedor.innerHTML = "";
+
+            if (datos.proyectos.length === 0) {
+                contenedor.textContent = "No hay proyectos asignados.";
+                return;
+            }
+
+            const respuestaAvances = await fetch(
+    "../../controladores/OrganizacionControlador.php?accion=listar_avances"
+);
+
+const datosAvances = await respuestaAvances.json();
+
+if (!datosAvances.success) {
+    throw new Error("No se pudieron cargar los avances.");
+}
+
+const avances = datosAvances.avances;
+
+            datos.proyectos.forEach(function(proyecto) {
+                const tarjeta = document.createElement("article");
+
+                tarjeta.className = "org-proyecto";
+
+                tarjeta.innerHTML = `
+                    <div class="org-proyecto-superior">
+                        <p class="org-codigo">
+                            PROYECTO ${escaparTexto(proyecto.id_proyecto)}
+                        </p>
+
+                        <span class="org-estado">
+                            ${escaparTexto(proyecto.estado.replaceAll("_", " "))}
+                        </span>
+                    </div>
+
+                    <h2>${escaparTexto(proyecto.proyecto)}</h2>
+
+                    <p class="org-descripcion">
+                        ${escaparTexto(proyecto.descripcion)}
+                    </p>
+
+                    <h3>Estudiantes seleccionados</h3>
+
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Estudiante</th>
+                                    <th>Estado</th>
+                                    <th>Horas registradas</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        ${escaparTexto(proyecto.nombre)}
+                                        ${escaparTexto(proyecto.apellidos)}
+                                    </td>
+
+                                    <td>
+                                        ${escaparTexto(proyecto.estado.replaceAll("_", " "))}
+                                    </td>
+
+                                    <td>
+                                        ${escaparTexto(proyecto.horas_registradas)}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+const avancesProyecto = avances.filter(function(avance) {
+    return Number(avance.id_asignacion) === Number(proyecto.id_asignacion);
+});
+
+tarjeta.innerHTML += `<h3>Seguimiento de avances</h3>`;
+
+if (avancesProyecto.length === 0) {
+    tarjeta.innerHTML += `
+        <p>Todavía no hay avances registrados.</p>
+    `;
+} else {
+    avancesProyecto.forEach(function(avance) {
+        tarjeta.innerHTML += `
+            <div class="border rounded p-3 mb-3">
+                <h4>${escaparTexto(avance.titulo)}</h4>
+
+                <p>${escaparTexto(avance.descripcion)}</p>
+
+                <p><strong>Horas:</strong>
+                    ${escaparTexto(avance.horas)}
+                </p>
+
+                <p><strong>Fecha:</strong>
+                    ${escaparTexto(avance.fecha_registro)}
+                </p>
+
+                <p><strong>Archivo adjunto:</strong>
+                    ${escaparTexto(avance.nombre_archivo || "Sin archivo")}
+                </p>
+            </div>
+        `;
+    });
+}
+
+                contenedor.appendChild(tarjeta);
+            });
+
+        } catch (error) {
+            contenedor.textContent = "Error al cargar los proyectos asignados.";
+            console.error(error);
+        }
+    }
+
+    cargarProyectosAsignados();
+</script>
+
 </body>
 </html>
