@@ -831,51 +831,86 @@ function actualizarRevisionEntrega(
     $estado,
     $observacion
 ) {
-
     if (!in_array($estado, ["APROBADO", "RECHAZADO"], true)) {
-
         return false;
     }
 
     $conexion = conectar();
+    mysqli_begin_transaction($conexion);
 
-    $consulta = "UPDATE ENTREGA_FINAL ef
-                 INNER JOIN ASIGNACION a
-                    ON ef.id_asignacion = a.id_asignacion
-                 INNER JOIN SOLICITUD_APROBACION sa
-                    ON a.id_solicitud = sa.id_solicitud
-                 INNER JOIN POSTULACION po
-                    ON sa.id_postulacion = po.id_postulacion
-                 INNER JOIN PROYECTO p
-                    ON po.id_proyecto = p.id_proyecto
-                 SET ef.estado_revision_org = ?,
-                     ef.observacion_org = ?,
-                     ef.fecha_revision_org = NOW()
-                 WHERE ef.id_entrega = ?
-                 AND p.id_organizacion = ?
-                 AND ef.estado_revision_org = 'PENDIENTE'";
+    try {
+        $consulta = "UPDATE ENTREGA_FINAL ef
+                     INNER JOIN ASIGNACION a
+                         ON ef.id_asignacion = a.id_asignacion
+                     INNER JOIN SOLICITUD_APROBACION sa
+                         ON a.id_solicitud = sa.id_solicitud
+                     INNER JOIN POSTULACION po
+                         ON sa.id_postulacion = po.id_postulacion
+                     INNER JOIN PROYECTO p
+                         ON po.id_proyecto = p.id_proyecto
+                     SET ef.estado_revision_org = ?,
+                         ef.observacion_org = ?,
+                         ef.fecha_revision_org = NOW()
+                     WHERE ef.id_entrega = ?
+                     AND p.id_organizacion = ?
+                     AND sa.estado = 'APROBADA'
+                     AND a.estado = 'EN_REVISION'
+                     AND ef.estado_revision_org = 'PENDIENTE'
+                     AND ef.estado_revision_uni <> 'RECHAZADO'";
 
-    $sentencia = mysqli_prepare($conexion, $consulta);
+        $sentencia = mysqli_prepare($conexion, $consulta);
 
-    mysqli_stmt_bind_param(
-        $sentencia,
-        "ssii",
-        $estado,
-        $observacion,
-        $idEntrega,
-        $idOrganizacion
-    );
+        mysqli_stmt_bind_param(
+            $sentencia,
+            "ssii",
+            $estado,
+            $observacion,
+            $idEntrega,
+            $idOrganizacion
+        );
 
-    mysqli_stmt_execute($sentencia);
+        mysqli_stmt_execute($sentencia);
 
-    $filasAfectadas = mysqli_stmt_affected_rows(
-        $sentencia
-    );
+        $filasAfectadas = mysqli_stmt_affected_rows($sentencia);
 
-    mysqli_stmt_close($sentencia);
-    mysqli_close($conexion);
+        mysqli_stmt_close($sentencia);
 
-    return $filasAfectadas === 1;
+        if ($filasAfectadas !== 1) {
+            mysqli_rollback($conexion);
+            return false;
+        }
+
+        // Cerrar la asignación cuando ambas partes hayan aprobado.
+        $consulta = "UPDATE ASIGNACION a
+                     INNER JOIN ENTREGA_FINAL ef
+                         ON a.id_asignacion = ef.id_asignacion
+                     SET a.estado = 'FINALIZADO',
+                         a.fecha_fin_real = CURDATE()
+                     WHERE ef.id_entrega = ?
+                     AND a.estado = 'EN_REVISION'
+                     AND ef.estado_revision_org = 'APROBADO'
+                     AND ef.estado_revision_uni = 'APROBADO'";
+
+        $sentencia = mysqli_prepare($conexion, $consulta);
+
+        mysqli_stmt_bind_param($sentencia, "i", $idEntrega);
+
+        mysqli_stmt_execute($sentencia);
+
+        mysqli_stmt_close($sentencia);
+
+        mysqli_commit($conexion);
+
+        return true;
+
+    } catch (mysqli_sql_exception $error) {
+        mysqli_rollback($conexion);
+
+        throw $error;
+
+    } finally {
+        mysqli_close($conexion);
+    }
 }
 
 // Consultar los proyectos asignados de la organización
